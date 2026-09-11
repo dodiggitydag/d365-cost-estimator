@@ -1,5 +1,5 @@
 import { useStore } from './store';
-import { TimelinePanel } from './inputs/TimelinePanel';
+import { RolloutsSection } from './rollouts/RolloutsSection';
 import { TeamPanel } from './inputs/TeamPanel';
 import { LicensesPanel } from './inputs/LicensesPanel';
 import { EnvPanel } from './inputs/EnvPanel';
@@ -39,6 +39,7 @@ export function App() {
           }
         />
         <nav>
+          <a href="#rollouts">Rollouts</a>
           <a href="#inputs">Inputs</a>
           <a href="#schedule">Schedule</a>
           <a href="#estimate">Estimate</a>
@@ -80,11 +81,14 @@ export function App() {
         agreement.
       </div>
       <main className="page">
+        <section id="rollouts">
+          <h2>Rollout waves</h2>
+          <RolloutsSection />
+        </section>
         <section id="inputs">
           <h2>Inputs</h2>
           <div className="panels-grid">
             <div className="panel-col">
-              <TimelinePanel />
               <TeamPanel />
               <ItemsPanel />
             </div>

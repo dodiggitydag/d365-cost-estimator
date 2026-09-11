@@ -22,7 +22,11 @@ exported will open in every future version (enforced by `tests/compat.test.ts`).
 ## What it does
 
 1. **Timeline** — phases follow Microsoft's Success by Design (Initiate → Implement →
-   Prepare → Operate). Supports **multiple rollouts**, each with its own go-live.
+   Prepare → Operate). Supports **multiple rollouts**, each with its own go-live. The
+   **Rollout waves** section at the top of the page edits them one row per rollout and
+   draws a Gantt underneath — one lane per rollout, bars coloured by phase kind, a green
+   edge at each go-live — so overlapping waves of a phased deployment are visible at a
+   glance.
 2. **Rules + grid** — methodology rules derive when each environment (PROD, UAT, SIT,
    GOLD, MIG, DEMO, Hotfix, Training, one DEV per developer for design & development —
    the lead DEV box stands up in month 2 and runs for the life of the system) runs.

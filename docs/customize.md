@@ -37,7 +37,7 @@ apply**. Changes:
   boundaries, and Scale Unit sizes live in **Commerce tiers & bands**; the dollar values
   they reference stay in **Prices** (`commerce.*` entries). If Microsoft changes the
   "Number of monthly transactions per SKU" table, edit the matrices here.
-- **ISVs / Fabric / anything monthly**: use custom cost items in the left panel — those
+- **ISVs / Fabric / anything monthly**: use custom cost items in the Inputs section (Custom cost items panel) — those
   live in the estimate, not the config, so they travel with the saved estimate JSON.
 
 ## 2. In the repo (rebuild)

@@ -13,7 +13,10 @@ The default timeline follows Microsoft's Success by Design implementation phases
 
 **Go-live defaults to the end of Prepare.** Phased deployments add rollouts — each gets
 its own Implement/Prepare/Operate and go-live, and per-rollout environments (UAT, MIG,
-PERF, TRAIN) re-fire while long-lived ones (PROD, Hotfix, DEV) extend.
+PERF, TRAIN) re-fire while long-lived ones (PROD, Hotfix, DEV) extend. Rollouts commonly
+overlap (wave 2 starts its build while wave 1 is still in UAT); the Rollout waves chart
+at the top of the app shows each rollout as its own lane so that overlap is deliberate,
+not accidental.
 
 ## Environments
 
