@@ -11,6 +11,7 @@ import { Dashboard } from './dashboard/Dashboard';
 import { ExplainDrawer } from './explain/ExplainDrawer';
 import { SettingsPanel } from './settings/SettingsPanel';
 import { JsonFileButton } from './JsonFileButton';
+import { CollapseAllButton } from './CollapseAllButton';
 import { downloadJson, isoDateStamp, parseEstimateJson } from '../model/persistence';
 import { exportXlsx } from '../export/xlsx';
 
@@ -86,7 +87,10 @@ export function App() {
           <RolloutsSection />
         </section>
         <section id="inputs">
-          <h2>Inputs</h2>
+          <h2>
+            Inputs
+            <CollapseAllButton selector="#inputs .panel-col > details.section" />
+          </h2>
           <div className="panels-grid">
             <div className="panel-col">
               <TeamPanel />

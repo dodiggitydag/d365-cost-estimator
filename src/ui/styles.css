@@ -65,6 +65,9 @@ body {
 .page { padding: 16px; max-width: 1700px; margin: 0 auto; width: 100%; flex: 1; }
 .page > section { scroll-margin-top: 96px; margin-bottom: 26px; }
 .page > section > h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-size: 15px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -72,6 +75,7 @@ body {
   border-bottom: 1px solid var(--border);
   padding-bottom: 4px;
 }
+.page > section > h2 button { text-transform: none; letter-spacing: normal; font-weight: 400; }
 .panels-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
