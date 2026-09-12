@@ -142,7 +142,7 @@ td.cell.overridden::after {
   border-style: solid; border-width: 0 8px 8px 0;
   border-color: transparent var(--override) transparent transparent;
 }
-th.golive { background: #d9f0dc !important; }
+th.golive { background: #8fd49d !important; }
 
 /* Dashboard */
 .cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -277,5 +277,5 @@ table.schedule.waves td.bar:hover { filter: brightness(0.92); }
 }
 .wave-legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12.5px; margin-top: 6px; }
 .wave-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 5px; }
-.wave-legend i.golive-glyph { background: #d9f0dc; box-shadow: inset -4px 0 0 var(--ok); }
+.wave-legend i.golive-glyph { background: #8fd49d; box-shadow: inset -4px 0 0 var(--ok); }
 table.schedule.waves td.env-name { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
