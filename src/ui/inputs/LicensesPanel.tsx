@@ -17,7 +17,7 @@ export function LicensesPanel() {
     }));
 
   return (
-    <details className="section" open>
+    <details className="section">
       <summary>Licenses &amp; users</summary>
       <div className="body">
         <p className="help">

@@ -65,7 +65,7 @@ export function EnvPanel() {
     });
 
   return (
-    <details className="section" open>
+    <details className="section">
       <summary>Environments &amp; storage demand</summary>
       <div className="body">
         <p className="help">
