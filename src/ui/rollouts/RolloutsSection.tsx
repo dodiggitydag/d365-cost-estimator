@@ -9,7 +9,7 @@ import { WaveChart } from './WaveChart';
 
 /**
  * Timeline inputs, one horizontal row per rollout, in the same table idiom as the
- * environment Schedule grid, with the wave Gantt directly underneath.
+ * Environment plan grid, with the wave Gantt directly underneath.
  */
 export function RolloutsSection() {
   const estimate = useStore((s) => s.estimate);

@@ -5,7 +5,7 @@ import { KINDS, KIND_LABELS, laneSegments, yearSpans } from './phaseKinds';
 /**
  * Rollout waves Gantt: one lane per rollout, one bar per phase (coloured by kind),
  * a green edge on each lane's go-live month. Built on the same `table.schedule`
- * cells as the environment Schedule grid so the two read as one timeline.
+ * cells as the Environment plan grid so the two read as one timeline.
  */
 export function WaveChart() {
   const estimate = useStore((s) => s.estimate);

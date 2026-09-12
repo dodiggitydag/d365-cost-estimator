@@ -238,7 +238,7 @@ Schema-silent (import succeeds but numbers are wrong):
 - [ ] No `fromMonth`/`toMonth`/`startMonth` beyond `horizonMonths`
 - [ ] Phases within a rollout are in chronological order and there is at most one phase
       of each `kind` — the estimator now shows a warning banner for both mistakes, so
-      open the file and check the Rollout waves section and Schedule grid are warning-free
+      open the file and check the Rollout waves section and Environment plan grid are warning-free
 - [ ] Phases within a rollout don't unintentionally overlap or leave gaps
 - [ ] Every added `environments[]` entry has a unique id ≠ any derived id, and no `fromRule`
 - [ ] Every storage-override entry uses the exact derived id and `fromRule: true`

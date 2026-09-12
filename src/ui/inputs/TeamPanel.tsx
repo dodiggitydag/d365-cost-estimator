@@ -42,7 +42,7 @@ export function TeamPanel() {
           DEV environments are scheduled for{' '}
           <strong>{dev.totalMonths.toLocaleString()} environment-months</strong> →{' '}
           <strong>{devHours.toLocaleString()} development hours available</strong> (
-          {dev.totalMonths.toLocaleString()} × {hoursPerMonth}). Follows the Schedule grid,
+          {dev.totalMonths.toLocaleString()} × {hoursPerMonth}). Follows the Environment plan grid,
           including months you switch on or off by hand — hover for the per-environment
           split.
         </p>

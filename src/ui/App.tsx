@@ -40,9 +40,9 @@ export function App() {
           }
         />
         <nav>
-          <a href="#rollouts">Rollouts</a>
           <a href="#inputs">Inputs</a>
-          <a href="#schedule">Schedule</a>
+          <a href="#rollouts">Rollouts</a>
+          <a href="#schedule">Environment plan</a>
           <a href="#estimate">Estimate</a>
           <a href="#settings">Settings</a>
         </nav>
@@ -82,10 +82,6 @@ export function App() {
         agreement.
       </div>
       <main className="page">
-        <section id="rollouts">
-          <h2>Rollout waves</h2>
-          <RolloutsSection />
-        </section>
         <section id="inputs">
           <h2>
             Inputs
@@ -106,8 +102,12 @@ export function App() {
             </div>
           </div>
         </section>
+        <section id="rollouts">
+          <h2>Rollout waves</h2>
+          <RolloutsSection />
+        </section>
         <section id="schedule">
-          <h2>Schedule</h2>
+          <h2>Environment plan</h2>
           <ScheduleGrid />
         </section>
         <section id="estimate">
