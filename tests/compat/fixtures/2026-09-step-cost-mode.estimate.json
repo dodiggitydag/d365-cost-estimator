@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "name": "Fixture 2026-09 per-step pricing",
+    "createdAt": "2026-09-11T18:00:00.000Z",
+    "catalogVersion": "2026-09"
+  },
+  "horizonMonths": 36,
+  "startYearMonth": "2027-01",
+  "rollouts": [
+    {
+      "id": "rollout-1",
+      "name": "Rollout 1",
+      "phases": [
+        { "id": "r1-initiate", "kind": "initiate", "name": "Initiate", "startMonth": 1, "lengthMonths": 2 },
+        { "id": "r1-implement", "kind": "implement", "name": "Implement", "startMonth": 3, "lengthMonths": 6 },
+        { "id": "r1-prepare", "kind": "prepare", "name": "Prepare", "startMonth": 9, "lengthMonths": 2 },
+        { "id": "r1-operate", "kind": "operate", "name": "Operate", "startMonth": 11, "lengthMonths": 26 }
+      ]
+    },
+    {
+      "id": "rollout-2",
+      "name": "Rollout 2",
+      "phases": [
+        { "id": "rollout-2-implement", "kind": "implement", "name": "Implement", "startMonth": 11, "lengthMonths": 4 },
+        { "id": "rollout-2-prepare", "kind": "prepare", "name": "Prepare", "startMonth": 15, "lengthMonths": 2 },
+        { "id": "rollout-2-operate", "kind": "operate", "name": "Operate", "startMonth": 17, "lengthMonths": 20 }
+      ]
+    }
+  ],
+  "team": {
+    "concurrentDevs": 4,
+    "functionalConsultants": 3,
+    "solutionArchitects": 1,
+    "hostedAgents": 2
+  },
+  "licenseSteps": [
+    {
+      "fromMonth": 1,
+      "counts": {
+        "erpPremium": 0, "erpFull": 40, "commerce": 0, "cePremium": 0, "ceEnterprise": 0,
+        "csProfessional": 0, "attach": 0, "activity": 0, "teamMember": 0, "device": 0
+      },
+      "costMode": { "kind": "lumpSum", "monthlyTotal": 6720 }
+    },
+    {
+      "fromMonth": 13,
+      "counts": {
+        "erpPremium": 0, "erpFull": 85, "commerce": 0, "cePremium": 0, "ceEnterprise": 0,
+        "csProfessional": 0, "attach": 34, "activity": 168, "teamMember": 84, "device": 0
+      },
+      "costMode": { "kind": "lumpSum", "monthlyTotal": 22354 }
+    },
+    {
+      "fromMonth": 25,
+      "counts": {
+        "erpPremium": 0, "erpFull": 150, "commerce": 0, "cePremium": 0, "ceEnterprise": 0,
+        "csProfessional": 0, "attach": 0, "activity": 0, "teamMember": 0, "device": 0
+      },
+      "costMode": { "kind": "listPrices" }
+    }
+  ],
+  "licenseCostMode": { "kind": "listPrices" },
+  "copilotAgents": [
+    {
+      "id": "m365-copilot-cowork",
+      "name": "M365 Copilot Cowork (20 users)",
+      "creditsPerMonth": 200000,
+      "fromMonth": 10,
+      "toMonth": 36
+    }
+  ],
+  "copilotPacksOwned": 0,
+  "customerInsightsAddon": false,
+  "commerceSteps": [],
+  "commerceScaleUnits": [],
+  "commerceRatingsReviews": false,
+  "environments": [
+    { "id": "UAT", "typeId": "UAT", "name": "UAT", "fromRule": true, "mirrorProdStorage": true }
+  ],
+  "disabledEnvIds": ["TRAIN"],
+  "customItems": [
+    {
+      "id": "ado-basic",
+      "name": "Azure DevOps Basic licenses (consulting team)",
+      "category": "payg-ms",
+      "monthlyAmount": 24,
+      "fromMonth": 1,
+      "toMonth": 36
+    },
+    {
+      "id": "isv-example",
+      "name": "Example ISV subscription",
+      "category": "isv",
+      "monthlyAmount": 1200,
+      "fromMonth": 10,
+      "toMonth": 36,
+      "notes": "quote 2026-09"
+    }
+  ],
+  "gridOverrides": [
+    { "envInstanceId": "DEV01", "month": 20, "active": false }
+  ],
+  "settings": {
+    "prodLeadMonths": 2,
+    "prodGrowthGBPerYear": { "fscmData": 120, "fscmFile": 24, "dvData": 6, "dvFile": 12 },
+    "devHoursPerMonth": 140
+  }
+}

@@ -31,6 +31,9 @@ derives it; only set `goLiveMonthOverride` when the client names a month that di
 - Show the math to the user and confirm before finalizing — this drives the number
   of DEV environments (DEV01, DEV02, …) and their cost for the whole build.
 - Example: 4,500 h over 7 months → 4,500 ÷ 910 = 4.95 → **5** concurrent devs.
+- After import the tool's Team panel shows the development hours the scheduled DEV
+  environments provide (DEV environment-months × `settings.devHoursPerMonth`, default
+  130) — tell the seller to compare it with the budgeted hours.
 
 ### Microsoft-hosted ADO build agents → `team.hostedAgents`
 Default 2 parallel jobs. Also update the `ado-agents` custom item to
@@ -78,9 +81,38 @@ licenses), so default the first counted step to the start of the first `prepare`
 phase unless the client says otherwise, with an all-zero step at month 1 ahead of
 it; note the assumption. There is no `licenseStartMonth` field.
 
-### Negotiated vs list pricing → `licenseCostMode`
-- Negotiated monthly total known: `{ "kind": "lumpSum", "monthlyTotal": <USD/month> }`
-- Otherwise: `{ "kind": "listPrices" }` (tool computes from its price catalog)
+### Negotiated vs list pricing → `costMode` on EVERY `licenseSteps` entry
+Each step carries its own pricing, so a negotiated total that ramps by year or wave is
+one step per ramp:
+- Negotiated net monthly total known for the step:
+  `"costMode": { "kind": "lumpSum", "monthlyTotal": <net USD/month> }` — the discount is
+  already folded into the number (there is no discount field).
+- Otherwise: `"costMode": { "kind": "listPrices" }` (tool prices the step's counts from
+  its catalog).
+
+Set `costMode` on every step, even when all steps use the same kind. The top-level
+`licenseCostMode` is only the default for steps that omit `costMode` — keep it at
+`{ "kind": "listPrices" }` as in the template. Never carry Microsoft subscription cost in
+`customItems`, even to preserve a discount or an annual ramp — the per-step lumpSum is how
+that is modeled.
+
+```json
+"licenseSteps": [
+  { "fromMonth": 1,  "counts": { "erpFull": 40,  ... }, "costMode": { "kind": "lumpSum", "monthlyTotal": 6720 } },
+  { "fromMonth": 13, "counts": { "erpFull": 85,  ... }, "costMode": { "kind": "lumpSum", "monthlyTotal": 22354 } },
+  { "fromMonth": 25, "counts": { "erpFull": 150, ... }, "costMode": { "kind": "listPrices" } }
+]
+```
+
+### Production data size and growth → PROD `storageSteps` + `settings.prodGrowthGBPerYear`
+- Data size at go-live known → override PROD's storage using the exact derived id and
+  `fromRule: true` (see the fromRule trap in `estimate-schema.md`):
+  `{ "id": "PROD", "typeId": "PROD", "name": "Production", "fromRule": true,
+  "storageSteps": [ { "fromMonth": 1, "gb": { "fscmData": 400, "fscmFile": 100, "dvData": 10, "dvFile": 20 } } ] }`
+- Annual growth known → `settings.prodGrowthGBPerYear` per pool, GB per year.
+- Unknown → leave the defaults and state the assumption. The tool computes storage
+  entitlement vs. demand and the overage itself — never add a storage, "additional
+  environments", or "supporting infrastructure" allowance as a custom row.
 
 ## Scope items
 
@@ -179,10 +211,14 @@ If yes, add **both** an extra PROD **and** an extra TRAIN:
 - One extra pair per additional production environment (a third prod → `PROD-x3`, `TRAIN-x3`).
 
 ### "What other facts might pertain to making the IT budget?" (always ask, open-ended)
-- Anything with a recurring cost → `customItems` row with the best-fit category:
-  `licensing-ms` (Microsoft per-user/per-tenant licensing), `payg-ms` (Azure
-  consumption), `isv` (third-party software), `custom` (everything else).
-  $0 + TBD note when unpriced.
+- Anything with a recurring cost that the tool does not already model → `customItems`
+  row with the best-fit category: `licensing-ms` (a Microsoft license the tool has no
+  license id for — Power BI Pro, M365 seats; **never** D365 user subscriptions, which
+  belong in `licenseSteps`), `payg-ms` (Azure consumption), `isv` (third-party
+  software), `custom` (everything else). $0 + TBD note when unpriced.
+- Already modeled — do **not** add a row: D365 user subscriptions, environments of any
+  kind (including DEV boxes and "environment allowances"), storage overage, Commerce
+  tiers, Copilot Studio credits.
 - Pure context (compliance regimes, data residency, M&A plans, budget cycles) →
   no JSON change; capture in the assumptions & unknowns summary.
 
@@ -191,5 +227,8 @@ If yes, add **both** an extra PROD **and** an extra TRAIN:
 Do not model these in the JSON — mention them in the summary if raised:
 - HQ location / Azure region (no cost effect in this tool; don't ask)
 - Implementation services effort/fees (different estimate entirely)
-- Discounts or credits (`monthlyAmount` cannot be negative — fold discounts into the
-  net amount instead)
+- Discounts or credits (`monthlyAmount` cannot be negative — fold a Microsoft discount
+  into each step's `costMode.monthlyTotal`, and an ISV discount into its net `monthlyAmount`)
+- Environment or infrastructure allowances — the tool derives every environment from the
+  timeline and `team.concurrentDevs`, and prices storage overage itself
+- Microsoft user subscription cost as a custom row — it lives in `licenseSteps` + `costMode`

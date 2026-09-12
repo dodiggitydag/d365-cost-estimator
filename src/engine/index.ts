@@ -8,7 +8,13 @@ import { computeCustomItems, computeEnvironmentCosts } from './costs';
 
 export * from './types';
 export * from './aggregate';
-export { goLiveMonth, buildSchedule, scheduleWarnings } from './schedule';
+export {
+  goLiveMonth,
+  buildSchedule,
+  scheduleWarnings,
+  firstRollout,
+  devEnvironmentMonths,
+} from './schedule';
 export {
   includedGB,
   neededGB,
@@ -20,7 +26,7 @@ export {
   mirrorsProdStorage,
   mirrorSourceFor,
 } from './storage';
-export { subscriptionStartMonth } from './licensing';
+export { subscriptionStartMonth, stepCostMode } from './licensing';
 export { money, cents, priceEntry, stepAt } from './catalogUtil';
 export { commerceBand, computeCommerce, selectCommerceTier } from './commerce';
 export type { CommerceTierChoice } from './commerce';

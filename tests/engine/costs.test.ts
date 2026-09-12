@@ -87,6 +87,7 @@ describe('cost lines & aggregation', () => {
   it('a licenseStartMonth left over from an older saved file is ignored', () => {
     const est = newEstimate(config);
     est.licenseCostMode = { kind: 'lumpSum', monthlyTotal: 1000 };
+    est.licenseSteps = [{ fromMonth: 1, counts: { erpFull: 100 } }]; // pre-per-step shape
     est.licenseStartMonth = 12; // the retired input
     const result = computeEstimate(est, config);
     // Default step has users at month 1, so billing runs the whole horizon.
@@ -97,6 +98,51 @@ describe('cost lines & aggregation', () => {
     const est = newEstimate(config);
     est.licenseSteps = [{ fromMonth: 3, counts: {} }];
     expect(subscriptionStartMonth(est)).toBe(3);
+  });
+
+  it('each license step prices its own subscriptions', () => {
+    const est = newEstimate(config);
+    est.licenseCostMode = { kind: 'listPrices' };
+    // A negotiated net total that ramps by year, then list prices once the deal ends.
+    est.licenseSteps = [
+      { fromMonth: 1, counts: { erpFull: 100 }, costMode: { kind: 'lumpSum', monthlyTotal: 1000 } },
+      { fromMonth: 13, counts: { erpFull: 200 }, costMode: { kind: 'lumpSum', monthlyTotal: 2000 } },
+      { fromMonth: 25, counts: { erpFull: 300 }, costMode: { kind: 'listPrices' } },
+    ];
+    const result = computeEstimate(est, config);
+    const calsAt = (m: number) =>
+      result.lines.filter((l) => l.id.startsWith('cals.') && l.month === m).reduce((a, l) => a + l.amount, 0);
+    expect(calsAt(12)).toBe(1000);
+    expect(calsAt(13)).toBe(2000);
+    expect(calsAt(24)).toBe(2000);
+    expect(calsAt(25)).toBe(300 * 210);
+  });
+
+  it('steps without their own cost mode fall back to the estimate-level mode', () => {
+    const est = newEstimate(config);
+    est.licenseCostMode = { kind: 'lumpSum', monthlyTotal: 5000 };
+    est.licenseSteps = [
+      { fromMonth: 1, counts: { erpFull: 100 } }, // saved before per-step pricing existed
+      { fromMonth: 7, counts: { erpFull: 100 }, costMode: { kind: 'listPrices' } },
+    ];
+    const result = computeEstimate(est, config);
+    const calsAt = (m: number) =>
+      result.lines.filter((l) => l.id.startsWith('cals.') && l.month === m).reduce((a, l) => a + l.amount, 0);
+    expect(calsAt(6)).toBe(5000);
+    expect(calsAt(7)).toBe(100 * 210);
+  });
+
+  it('a negotiated total with no user counts still starts billing at its step', () => {
+    const est = newEstimate(config);
+    est.licenseSteps = [
+      { fromMonth: 1, counts: {}, costMode: { kind: 'listPrices' } },
+      { fromMonth: 9, counts: {}, costMode: { kind: 'lumpSum', monthlyTotal: 4000 } },
+    ];
+    expect(subscriptionStartMonth(est)).toBe(9);
+    const result = computeEstimate(est, config);
+    const cals = result.lines.filter((l) => l.id.startsWith('cals.'));
+    expect(cals[0]?.month).toBe(9);
+    expect(cals.every((l) => l.amount === 4000)).toBe(true);
   });
 
   it('list-price licensing prices each license type from the catalog', () => {

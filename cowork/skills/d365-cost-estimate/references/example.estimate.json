@@ -47,7 +47,8 @@
         "activity": 0,
         "teamMember": 0,
         "device": 0
-      }
+      },
+      "costMode": { "kind": "listPrices" }
     },
     {
       "fromMonth": 10,
@@ -62,7 +63,8 @@
         "activity": 0,
         "teamMember": 50,
         "device": 20
-      }
+      },
+      "costMode": { "kind": "listPrices" }
     },
     {
       "fromMonth": 18,
@@ -77,7 +79,8 @@
         "activity": 0,
         "teamMember": 80,
         "device": 35
-      }
+      },
+      "costMode": { "kind": "listPrices" }
     }
   ],
   "licenseCostMode": { "kind": "listPrices" },
@@ -160,6 +163,7 @@
   },
   "settings": {
     "prodLeadMonths": 2,
-    "prodGrowthGBPerYear": { "fscmData": 120, "fscmFile": 24, "dvData": 6, "dvFile": 12 }
+    "prodGrowthGBPerYear": { "fscmData": 120, "fscmFile": 24, "dvData": 6, "dvFile": 12 },
+    "devHoursPerMonth": 130
   }
 }

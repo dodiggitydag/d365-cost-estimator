@@ -27,8 +27,9 @@
     "id": "gold-through-golive",
     "envTypeId": "GOLD",
     "from": { "phaseKind": "implement", "edge": "start" },
-    "to": { "event": "goLive", "offsetMonths": 1 },
-    "rationale": "GOLD accumulates approved configuration and code to become the seed for Production; it is deprecated shortly after go-live once the team is comfortable."
+    "to": { "event": "goLive", "offsetMonths": 2 },
+    "scope": "firstRollout",
+    "rationale": "GOLD accumulates approved configuration and code to become the seed for Production. It is decommissioned two months after the first go-live: by then PROD has been created from it and the team is comfortable. Later waves promote through UAT and PROD, not GOLD, so the environment does not re-fire per rollout."
   },
   {
     "id": "sit-during-build",

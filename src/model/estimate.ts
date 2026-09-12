@@ -142,9 +142,13 @@ export function newEstimate(config: EstimatorConfig): Estimate {
           teamMember: 0,
           device: 0,
         },
+        costMode: { kind: 'listPrices' },
       },
     ],
-    licenseCostMode: { kind: 'lumpSum', monthlyTotal: 0 },
+    // List prices by default so entered counts cost something immediately; a
+    // negotiated total is set per step (Licenses panel). This is the fallback for
+    // steps that carry no costMode of their own.
+    licenseCostMode: { kind: 'listPrices' },
     // Cowork is on nearly every deal now, so the line is pre-seeded at zero
     // credits (costs nothing until sized) the way the Fabric item below is.
     copilotAgents: [
@@ -172,6 +176,7 @@ export function newEstimate(config: EstimatorConfig): Estimate {
       // Zero by default: growth is client-specific and should never inflate an
       // estimate silently. Set it per pool in the Environments panel.
       prodGrowthGBPerYear: { fscmData: 0, fscmFile: 0, dvData: 0, dvFile: 0 },
+      devHoursPerMonth: 130,
     },
   };
   return { ...estimate, customItems: seededItems(config, estimate) };

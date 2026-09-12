@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { defaultConfig } from '../src/model/config';
 import { newEstimate } from '../src/model/estimate';
 import { parseEstimateJson } from '../src/model/persistence';
-import { computeEstimate } from '../src/engine';
+import { computeEstimate, stepCostMode } from '../src/engine';
 
 // BACKWARD-COMPATIBILITY GATE — every .estimate.json a user has ever exported must
 // keep opening in every future version of the tool (see CLAUDE.md).
@@ -35,6 +35,7 @@ describe('estimate JSON backward compatibility', () => {
     expect(Array.isArray(estimate.commerceSteps)).toBe(true);
     expect(Array.isArray(estimate.commerceScaleUnits)).toBe(true);
     expect(typeof estimate.commerceRatingsReviews).toBe('boolean');
+    expect(typeof estimate.settings.devHoursPerMonth).toBe('number');
   });
 
   it.each(fixtures)('%s computes a full estimate without throwing', (file) => {
@@ -115,6 +116,35 @@ describe('estimate JSON backward compatibility', () => {
         `expected a ${prefix}* line`,
       ).toBe(true);
     }
+  });
+
+  it('pre-per-step fixtures keep their single estimate-level license mode', () => {
+    const text = readFileSync(join(fixturesDir, '2026-08-full.estimate.json'), 'utf-8');
+    const raw = JSON.parse(text) as { licenseCostMode: unknown };
+    const estimate = parseEstimateJson(text, config);
+    expect(estimate.licenseSteps.every((s) => s.costMode === undefined)).toBe(true);
+    for (const step of estimate.licenseSteps) {
+      expect(stepCostMode(estimate, step)).toEqual(raw.licenseCostMode);
+    }
+    expect(estimate.settings.devHoursPerMonth).toBe(130);
+  });
+
+  it('the 2026-09 per-step pricing fixture prices each step by its own mode', () => {
+    const text = readFileSync(join(fixturesDir, '2026-09-step-cost-mode.estimate.json'), 'utf-8');
+    const estimate = parseEstimateJson(text, config);
+    expect(estimate.licenseSteps.map((s) => s.costMode?.kind)).toEqual(['lumpSum', 'lumpSum', 'listPrices']);
+    expect(estimate.settings.devHoursPerMonth).toBe(140);
+    const result = computeEstimate(estimate, config);
+    const calsAt = (m: number) =>
+      result.lines.filter((l) => l.id.startsWith('cals.') && l.month === m).reduce((a, l) => a + l.amount, 0);
+    expect(calsAt(12)).toBe(6720);
+    expect(calsAt(13)).toBe(22354);
+    expect(calsAt(25)).toBe(150 * 210);
+    // GOLD ends two months after the FIRST go-live (10) although rollout 2 goes live at 16.
+    const gold = result.schedule.cells['GOLD'].flatMap((c, i) => (c.active ? [i + 1] : []));
+    expect(gold).toEqual(Array.from({ length: 10 }, (_, i) => i + 3));
+    // The grid override in the file switches a DEV month off.
+    expect(result.schedule.cells['DEV01'][19].active).toBe(false);
   });
 
   it('a current export round-trips through export → import', () => {

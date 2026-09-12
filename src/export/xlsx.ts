@@ -16,7 +16,7 @@ import {
   parseYearMonth,
   yearBuckets,
 } from '../engine/aggregate';
-import { subscriptionStartMonth } from '../engine/licensing';
+import { stepCostMode, subscriptionStartMonth } from '../engine/licensing';
 import { mirrorsProdStorage, mirrorSourceFor } from '../engine/storage';
 import { STORAGE_POOLS, STORAGE_POOL_LABELS } from '../engine/types';
 import { isoDateStamp, triggerDownload } from '../model/persistence';
@@ -63,12 +63,6 @@ export async function buildWorkbook(
   addKV('Functional consultants', estimate.team.functionalConsultants);
   addKV('Solution architects', estimate.team.solutionArchitects);
   addKV('Microsoft-hosted ADO agents', estimate.team.hostedAgents);
-  addKV(
-    'License cost mode',
-    estimate.licenseCostMode.kind === 'lumpSum'
-      ? `Negotiated total: $${estimate.licenseCostMode.monthlyTotal}/mo`
-      : 'Computed from list prices',
-  );
   addKV('Subscriptions start', `Month ${subscriptionStartMonth(estimate)} (first count step with users)`);
   addKV('PROD lead time (months)', estimate.settings.prodLeadMonths);
   const growth = STORAGE_POOLS.map((pool) => {
@@ -90,13 +84,17 @@ export async function buildWorkbook(
     addKV(`Go-live (${g.rolloutId})`, `Month ${g.month}`);
   }
   for (const step of estimate.licenseSteps) {
-    addKV(
-      `Licenses from month ${step.fromMonth}`,
+    const mode = stepCostMode(estimate, step);
+    const counts =
       Object.entries(step.counts)
         .filter(([, n]) => n > 0)
         .map(([id, n]) => `${id}: ${n}`)
-        .join(', ') || 'none',
-    );
+        .join(', ') || 'none';
+    const cost =
+      mode.kind === 'lumpSum'
+        ? `negotiated total $${mode.monthlyTotal.toLocaleString()}/mo`
+        : 'computed from list prices';
+    addKV(`Licenses from month ${step.fromMonth}`, `${counts}; cost: ${cost}`);
   }
   // Commerce rows only when the workload is in scope, so pre-Commerce estimates
   // keep producing the same Inputs sheet.

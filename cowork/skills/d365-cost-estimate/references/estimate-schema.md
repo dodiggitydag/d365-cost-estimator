@@ -27,8 +27,9 @@ free-text carriers that survive import are `meta.name`, `customItems[].name`,
     "hostedAgents": 2              // int >= 0 — Microsoft-hosted ADO parallel jobs
   },
   "licenseSteps": [ ... ],         // min 1 — see below
-  "licenseCostMode": { "kind": "lumpSum", "monthlyTotal": 0 },
-                                   // OR { "kind": "listPrices" } — exactly one shape
+  "licenseCostMode": { "kind": "listPrices" },
+                                   // default for steps that omit costMode — keep listPrices;
+                                   // pricing is set PER STEP (see licenseSteps)
                                    // NOTE: no "licenseStartMonth" — subscription billing
                                    // starts at the first licenseSteps entry with users
   "copilotAgents": [ ... ],        // may be []
@@ -47,7 +48,10 @@ free-text carriers that survive import are `meta.name`, `customItems[].name`,
     "prodLeadMonths": 2,           // int >= 0 — PROD starts N months before first go-live
     "prodGrowthGBPerYear": {       // OPTIONAL (defaults to {}) — Production data growth
       "fscmData": 0, "fscmFile": 0, "dvData": 0, "dvFile": 0
-    }
+    },
+    "devHoursPerMonth": 130        // OPTIONAL (defaults 130) — productive hours per
+                                   // developer-month; the Team panel multiplies scheduled
+                                   // DEV environment-months by it
   }
 }
 ```
@@ -76,9 +80,15 @@ free-text carriers that survive import are `meta.name`, `customItems[].name`,
 ```json
 { "fromMonth": 1, "counts": { "erpPremium": 0, "erpFull": 100, "commerce": 0,
   "cePremium": 0, "ceEnterprise": 0, "csProfessional": 0, "attach": 0,
-  "activity": 0, "teamMember": 0, "device": 0 } }
+  "activity": 0, "teamMember": 0, "device": 0 },
+  "costMode": { "kind": "listPrices" } }
 ```
 
+- `costMode` (set it on **every** step): `{ "kind": "listPrices" }` or
+  `{ "kind": "lumpSum", "monthlyTotal": <net USD/month> }`. A negotiated total that ramps
+  by year or wave is one lumpSum step per ramp, discount already folded in. A step without
+  `costMode` falls back to the top-level `licenseCostMode` (files saved before per-step
+  pricing existed).
 - Step function: for month *m*, the **last** step with `fromMonth <= m` applies.
 - Counts: number ≥ 0 per license id. Only the ten ids above are priced; anything
   else is ignored. Include all ten, zero-filled.
@@ -125,8 +135,9 @@ All fields required. `toMonth` inclusive. Credits are pooled monthly and covered
 ## environments — and the fromRule trap
 
 The tool **derives** the standard environment set (PROD, UAT, SIT, GOLD, MIG, DEMO,
-SUP, TRAIN, DEV01..DEVnn — the lead DEV runs to the horizon) from the timeline and
-team size. PERF is not in the default plan (add it manually if a dedicated
+SUP, TRAIN, DEV01..DEVnn — the lead DEV runs to the horizon; GOLD ends two months after
+the first go-live) from the timeline and team size, and prices every one of them — an
+environment or infrastructure allowance in `customItems` double-counts. PERF is not in the default plan (add it manually if a dedicated
 performance-test environment is required). `environments` is
 for exceptions only. Two distinct cases:
 
@@ -217,7 +228,7 @@ Schema-enforced (import fails):
 - [ ] All month fields are integers ≥ 1; `horizonMonths` 1–60
 - [ ] `team` values are non-negative integers
 - [ ] No negative `monthlyAmount`, `monthlyTotal`, `creditsPerMonth`, or count
-- [ ] `licenseCostMode` is exactly one of its two shapes (`lumpSum` includes `monthlyTotal`; `listPrices` has no other props)
+- [ ] `licenseCostMode` and every `licenseSteps[].costMode` are exactly one of the two shapes (`lumpSum` includes `monthlyTotal`; `listPrices` has no other props)
 - [ ] Every enum value is from its allowed list (phase `kind`, item `category`, env `typeId`)
 - [ ] `startYearMonth`, if present, matches `YYYY-MM`
 
@@ -234,3 +245,7 @@ Schema-silent (import succeeds but numbers are wrong):
 - [ ] Each rollout's Operate phase extends to the horizon
 - [ ] The first `licenseSteps` entry with users is at or before the first go-live —
       that month is when subscription billing starts
+- [ ] Every `licenseSteps` entry has a `costMode`; negotiated totals are net of discount
+- [ ] No `customItems` row duplicates something the tool models natively: D365 user
+      subscriptions, any environment (incl. DEV boxes / "environment allowances"), storage
+      overage, Commerce, Copilot Studio credits

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { defaultConfig } from '../../src/model/config';
 import { addRollout, newEstimate } from '../../src/model/estimate';
-import { buildSchedule, computeEstimate, goLiveMonth, scheduleWarnings } from '../../src/engine';
+import {
+  buildSchedule,
+  computeEstimate,
+  devEnvironmentMonths,
+  goLiveMonth,
+  scheduleWarnings,
+} from '../../src/engine';
 
 function activeMonths(cells: { active: boolean }[]): number[] {
   return cells.flatMap((c, i) => (c.active ? [i + 1] : []));
@@ -39,6 +45,33 @@ describe('schedule rules (default SbD timeline: Initiate 1–2, Implement 3–8,
     expect(activeMonths(s.cells['DEMO'])).toEqual(range(1, 10)); // start → go-live
     expect(activeMonths(s.cells['UAT'])).toEqual(range(3, 36));
     expect(activeMonths(s.cells['TRAIN'])).toEqual(range(9, 11)); // Prepare start → goLive+1
+    expect(activeMonths(s.cells['GOLD'])).toEqual(range(3, 12)); // Implement start → first goLive+2
+  });
+
+  it('developer-environment months follow the schedule, grid overrides included', () => {
+    const est = newEstimate(config);
+    est.team.concurrentDevs = 3;
+    let dev = devEnvironmentMonths(buildSchedule(est, config), config);
+    expect(dev.instances.map((i) => [i.id, i.months])).toEqual([
+      ['DEV01', 35], // lead box: months 2–36
+      ['DEV02', 6], // build only: months 3–8
+      ['DEV03', 6],
+    ]);
+    expect(dev.totalMonths).toBe(47);
+    expect(dev.totalMonths * est.settings.devHoursPerMonth).toBe(47 * 130);
+
+    // Switching a month off or on by hand moves the figure.
+    est.gridOverrides = [
+      { envInstanceId: 'DEV01', month: 20, active: false },
+      { envInstanceId: 'DEV02', month: 9, active: true },
+    ];
+    dev = devEnvironmentMonths(buildSchedule(est, config), config);
+    expect(dev.instances.find((i) => i.id === 'DEV01')?.months).toBe(34);
+    expect(dev.instances.find((i) => i.id === 'DEV02')?.months).toBe(7);
+    expect(dev.totalMonths).toBe(47);
+
+    est.team.concurrentDevs = 0;
+    expect(devEnvironmentMonths(buildSchedule(est, config), config).totalMonths).toBe(0);
   });
 
   it('the lead DEV rule applies to DEV01 only, and no DEVs exist with zero developers', () => {
@@ -98,6 +131,23 @@ describe('schedule rules (default SbD timeline: Initiate 1–2, Implement 3–8,
     // so the gap between waves (months 9–10) shows as idle.
     expect(activeMonths(s.cells['DEV01'])).toEqual(range(2, 36));
     expect(activeMonths(s.cells['DEV02'])).toEqual([...range(3, 8), ...range(11, 14)]);
+    // GOLD is program-level: it ends two months after the FIRST go-live and does not
+    // re-fire for rollout 2.
+    expect(activeMonths(s.cells['GOLD'])).toEqual(range(3, 12));
+  });
+
+  it('firstRollout-scoped rules follow the earliest go-live and never warn for later waves', () => {
+    let est = newEstimate(config);
+    est = addRollout(est); // R2: Implement 11–14, go-live 16
+    est = addRollout(est); // R3: Implement 17–20, go-live 22 — starts after GOLD has ended
+    const s = buildSchedule(est, config);
+    expect(activeMonths(s.cells['GOLD'])).toEqual(range(3, 12));
+    // Per-rollout evaluation would have reported R3's window (17 → 12) as inverted.
+    expect(scheduleWarnings(est, config, s).filter((w) => w.kind === 'inverted-window')).toEqual([]);
+
+    // The earliest go-live wins even when that rollout is not first in the array.
+    est.rollouts = [est.rollouts[2], est.rollouts[1], est.rollouts[0]];
+    expect(activeMonths(buildSchedule(est, config).cells['GOLD'])).toEqual(range(3, 12));
   });
 
   it('warns when a phase order inverts a rule window and leaves an env empty', () => {

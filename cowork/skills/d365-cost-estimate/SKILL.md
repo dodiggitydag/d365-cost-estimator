@@ -41,7 +41,7 @@ into at most three conversational messages — never one question at a time.
 
 **Timeline & team**
 1. Project timeline — is it a phased rollout? Describe the phases/waves and milestones (target go-live dates if known).
-2. How many hours of development are in the budget, and over how long? (Used to derive concurrent developers and DEV environments.)
+2. How many hours of development are in the budget, and over how long? (Used to derive concurrent developers and DEV environments. After import, the tool's Team panel shows the development hours the scheduled DEV environments actually provide — compare it with this budget.)
 3. Maximum number of Functional Consultants on the project?
 4. Maximum number of Solution Architects?
 5. How many Microsoft-hosted Azure DevOps build agents (parallel jobs) are needed? (Default 2.)
@@ -49,19 +49,22 @@ into at most three conversational messages — never one question at a time.
 **Licensing**
 6. Which SKUs is Microsoft selling, and how many users of each? (ERP Premium / ERP full / CE Premium / CE Enterprise / Sales-CS Professional / Attach / Activity / Team Members / Device; Customer Insights?)
 7. How do users ramp per wave — how many at each go-live vs. full deployment?
-8. Is there a negotiated monthly subscription total from Microsoft, or should we compute from list prices?
+8. Is there a negotiated **net** monthly subscription total from Microsoft (discount already applied)? If it ramps by year or wave, what is the total for each step? Otherwise the tool computes from list prices.
+
+**Data**
+9. Expected Production data size at go-live and annual data growth (GB), if known? (The tool prices storage overage from this; when unknown the defaults are used and the assumption stated.)
 
 **Scope**
-9. Is Commerce in scope? If yes: expected e-commerce transactions per month (or per year) and average order value; Commerce HQ users; POS registers; Ratings & Reviews; any extra Commerce Scale Units (extra geo/redundancy)?
-10. Which interfaces/integrations are in scope?
-11. Which ISVs are in scope? (Names and monthly pricing if known.)
-12. Is any IP (your own or third-party) in scope?
-13. Are Copilot Studio agents in scope? (What agents, expected usage?)
-14. Do they plan to use M365 Copilot / Cowork with D365? For how many users?
-15. Should Microsoft Fabric be budgeted? (Capacity size if known.)
-16. Are multiple production environments required?
+10. Is Commerce in scope? If yes: expected e-commerce transactions per month (or per year) and average order value; Commerce HQ users; POS registers; Ratings & Reviews; any extra Commerce Scale Units (extra geo/redundancy)?
+11. Which interfaces/integrations are in scope?
+12. Which ISVs are in scope? (Names and monthly pricing if known.)
+13. Is any IP (your own or third-party) in scope?
+14. Are Copilot Studio agents in scope? (What agents, expected usage?)
+15. Do they plan to use M365 Copilot / Cowork with D365? For how many users?
+16. Should Microsoft Fabric be budgeted? (Capacity size if known.)
+17. Are multiple production environments required?
 
-**Always close with:** 17. *"What other facts might pertain to making the IT budget?"*
+**Always close with:** 18. *"What other facts might pertain to making the IT budget?"*
 
 Do not ask about HQ location or Azure region — it doesn't affect this estimate.
 
@@ -71,10 +74,17 @@ Read `references/question-mapping.md` and map every answer per its rules. Key po
 
 - Commerce is native: e-commerce volume + average order value go into
   `commerceSteps` and the tool derives the e-Commerce tier, band, and overage itself.
-- Several questions have **no native field** (interfaces, ISVs, IP, M365
-  Copilot, Fabric) and are modeled as `customItems` rows or `copilotAgents` entries.
-  When a price is unknown, add the row anyway with `monthlyAmount: 0` and a
-  `notes: "pricing TBD"` — $0 rows keep the scope item visible in the tool.
+- **Natively modeled — never a `customItems` row:** Microsoft user subscriptions
+  (`licenseSteps` counts plus each step's `costMode`), every environment (PROD, the
+  sandboxes, the DEV boxes sized from `team.concurrentDevs`, extra sandboxes, and any
+  "environment" or "infrastructure allowance"), storage overage, Commerce tiers, and
+  Copilot Studio credits. The tool derives these from the timeline and the counts you
+  give it; a custom row for any of them double-counts. A `licensing-ms` custom row is
+  only for a Microsoft license the tool has no license id for (Power BI Pro, M365 seats).
+- Only these have **no native field** (interfaces, ISVs, IP, M365 Copilot, Fabric) and
+  are modeled as `customItems` rows or `copilotAgents` entries. When a price is unknown,
+  add the row anyway with `monthlyAmount: 0` and a `notes: "pricing TBD"` — $0 rows keep
+  the scope item visible in the tool.
 - **Show your math** for derived values. Concurrent developers =
   `ceil(dev hours ÷ (duration months × 130 productive hours/dev-month))` — state the
   formula with the numbers and ask the user to confirm before finalizing.
@@ -127,6 +137,13 @@ from this skill's folder.
 - Months are 1-based integers relative to project start; `toMonth` is inclusive.
 - Leave `environments: []` unless adding an extra PROD/TRAIN or overriding storage —
   the tool derives the standard environment set from the timeline automatically.
+- Never duplicate a natively modeled cost as a `customItems` row — no license-cost rows,
+  no environment or infrastructure allowances, no storage rows. Give the tool
+  `team.concurrentDevs`, the license counts, and the negotiated totals; it prices the
+  environments, the DEV boxes, and the data overage from the timeline.
+- A negotiated Microsoft price is `"costMode": { "kind": "lumpSum", "monthlyTotal": <net USD/mo> }`
+  on **every** `licenseSteps` entry, discount already folded in. Never model a discount
+  as a custom row.
 - Currency is USD list pricing throughout.
 
 ## Additional Resources

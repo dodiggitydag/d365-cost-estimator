@@ -231,6 +231,13 @@ export interface ScheduleRule {
   /** For allowMultiple environments: which instances this window applies to
    *  (default 'all'). 'firstInstance' targets only e.g. DEV01 — the lead box. */
   appliesTo?: 'all' | 'firstInstance';
+  /**
+   * Which rollouts the rule is evaluated against (default 'perRollout': once per
+   * rollout, windows unioned). 'firstRollout' evaluates it once, against the rollout
+   * with the earliest go-live (array order breaks ties) — for program-level
+   * environments such as GOLD that end relative to the FIRST go-live.
+   */
+  scope?: 'perRollout' | 'firstRollout';
   /** Why — shown verbatim in explanations. */
   rationale: string;
 }
@@ -260,6 +267,13 @@ export interface EnvInstance {
 export interface LicenseStep {
   fromMonth: number;
   counts: Record<string, number>; // license type id -> user count
+  /**
+   * How this step's subscriptions are priced. Optional: a step without one uses the
+   * estimate-level `licenseCostMode`, which is how files saved before the field
+   * existed keep their single mode. A negotiated total that ramps by year/wave is
+   * one lumpSum per step.
+   */
+  costMode?: LicenseCostMode;
 }
 
 export type LicenseCostMode =
@@ -373,6 +387,12 @@ export interface Estimate {
     prodLeadMonths: number; // PROD starts N months before first go-live
     /** Annual data growth of production environments, GB per year per pool. */
     prodGrowthGBPerYear: Partial<Record<StoragePool, number>>;
+    /**
+     * Productive hours one developer gets from one month of a DEV environment.
+     * Multiplies the scheduled DEV environment-months into "development hours
+     * available" (Team panel). 130 is the planning figure the Cowork skill uses.
+     */
+    devHoursPerMonth: number;
   };
 }
 

@@ -87,8 +87,25 @@ function resolveWindow(
   return { from, to, rawFrom, rawTo, dropped: to < from };
 }
 
-/** Every rule is evaluated once per rollout; a rule whose phase anchor is missing
- *  in a rollout is skipped for that rollout. Active months are the union. */
+/** The rollout with the earliest go-live; array order breaks ties. */
+export function firstRollout(rollouts: Rollout[]): Rollout | undefined {
+  let best: Rollout | undefined;
+  for (const r of rollouts) {
+    if (!best || goLiveMonth(r) < goLiveMonth(best)) best = r;
+  }
+  return best;
+}
+
+/** Rollouts a rule is evaluated against: all of them, or only the first go-live's. */
+function rolloutsForRule(rule: ScheduleRule, rollouts: Rollout[]): Rollout[] {
+  if (rule.scope !== 'firstRollout') return rollouts;
+  const first = firstRollout(rollouts);
+  return first ? [first] : [];
+}
+
+/** Every rule is evaluated once per rollout (or once against the first rollout when
+ *  `scope: 'firstRollout'`); a rule whose phase anchor is missing in a rollout is
+ *  skipped for that rollout. Active months are the union. */
 export function ruleWindows(
   rules: ScheduleRule[],
   rollouts: Rollout[],
@@ -97,7 +114,7 @@ export function ruleWindows(
 ): Map<string, RuleWindow[]> {
   const byEnvType = new Map<string, RuleWindow[]>();
   for (const rule of rules) {
-    for (const rollout of rollouts) {
+    for (const rollout of rolloutsForRule(rule, rollouts)) {
       const w = resolveWindow(rule, rollout, horizon, settings);
       if (!w || w.dropped) continue;
       const list = byEnvType.get(rule.envTypeId) ?? [];
@@ -132,7 +149,7 @@ export function scheduleWarnings(
   // 1. A rule whose end resolves before its start (usually phases ordered so that
   //    Prepare ends before Implement begins) contributes nothing at all.
   for (const rule of config.rules) {
-    for (const rollout of estimate.rollouts) {
+    for (const rollout of rolloutsForRule(rule, estimate.rollouts)) {
       const w = resolveWindow(rule, rollout, horizon, estimate.settings);
       if (!w || !w.dropped) continue;
       const why =
@@ -230,6 +247,31 @@ export function deriveInstances(
   // Instances the user removed (any environment can be dropped from the plan).
   const disabled = new Set(estimate.disabledEnvIds);
   return instances.filter((i) => !disabled.has(i.id));
+}
+
+/**
+ * Scheduled developer-environment capacity: active months per developer
+ * environment (instances of any type a rule sizes from `concurrentDevs`), read
+ * from the built schedule so grid overrides count. Multiply `totalMonths` by
+ * `settings.devHoursPerMonth` for development hours available.
+ */
+export function devEnvironmentMonths(
+  schedule: ScheduleMatrix,
+  config: EstimatorConfig,
+): { instances: { id: string; name: string; months: number }[]; totalMonths: number } {
+  const devTypes = new Set(
+    config.rules
+      .filter((r) => typeof r.count === 'object' && r.count.input === 'concurrentDevs')
+      .map((r) => r.envTypeId),
+  );
+  const instances = schedule.instances
+    .filter((inst) => devTypes.has(inst.typeId))
+    .map((inst) => ({
+      id: inst.id,
+      name: inst.name,
+      months: (schedule.cells[inst.id] ?? []).filter((c) => c.active).length,
+    }));
+  return { instances, totalMonths: instances.reduce((n, i) => n + i.months, 0) };
 }
 
 export function buildSchedule(

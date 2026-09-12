@@ -1,6 +1,21 @@
-import type { CostLine, Estimate, EstimatorConfig } from './types';
-import { cents, money, priceEntry } from './catalogUtil';
+import type { CostLine, Estimate, EstimatorConfig, LicenseCostMode, LicenseStep } from './types';
+import { cents, money, priceEntry, stepAt } from './catalogUtil';
 import { licenseCountsAt } from './storage';
+
+/**
+ * How a license step is priced: its own `costMode`, else the estimate-level
+ * `licenseCostMode` (the only mode files had before steps carried their own).
+ */
+export function stepCostMode(estimate: Estimate, step: LicenseStep): LicenseCostMode {
+  return step.costMode ?? estimate.licenseCostMode;
+}
+
+function stepBills(step: LicenseStep): boolean {
+  if (Object.values(step.counts).some((n) => n > 0)) return true;
+  // Only a lump sum the step carries itself counts — an inherited estimate-level total
+  // must not turn the "zero-count step at month 1, buy later" pattern into billing.
+  return step.costMode?.kind === 'lumpSum' && step.costMode.monthlyTotal > 0;
+}
 
 /**
  * First month user subscriptions are paid: the earliest license step that has
@@ -12,16 +27,17 @@ import { licenseCountsAt } from './storage';
  */
 export function subscriptionStartMonth(estimate: Estimate): number {
   const steps = [...estimate.licenseSteps].sort((a, b) => a.fromMonth - b.fromMonth);
-  const withUsers = steps.find((s) =>
-    Object.values(s.counts).some((n) => n > 0),
-  );
+  // A step with users — or a negotiated total with no counts yet — starts billing.
+  const withUsers = steps.find(stepBills);
   return Math.max(1, (withUsers ?? steps[0])?.fromMonth ?? 1);
 }
 
 /**
  * User subscription (CAL) cost per month, from the first month licenses exist
  * (see subscriptionStartMonth) to the horizon.
- * Two modes:
+ * Two modes, chosen per license step (a negotiated total that ramps by year or
+ * wave is one lumpSum step per ramp; steps without their own mode use the
+ * estimate-level default):
  *  - lumpSum: one negotiated monthly number ("just give me the number").
  *  - listPrices: Σ count × list price per license type, priced from the catalog.
  */
@@ -33,8 +49,10 @@ export function computeLicensing(
   const start = subscriptionStartMonth(estimate);
 
   for (let m = start; m <= estimate.horizonMonths; m++) {
-    if (estimate.licenseCostMode.kind === 'lumpSum') {
-      const amount = cents(estimate.licenseCostMode.monthlyTotal);
+    const step = stepAt(estimate.licenseSteps, m);
+    const mode = step ? stepCostMode(estimate, step) : estimate.licenseCostMode;
+    if (mode.kind === 'lumpSum') {
+      const amount = cents(mode.monthlyTotal);
       if (amount === 0) continue;
       lines.push({
         id: `cals.m${m}`,

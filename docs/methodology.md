@@ -25,7 +25,9 @@ describe a proven D365 F&SCM delivery approach: dedicated environments for devel
 (one per concurrent developer, mandated by version control — the lead developer's
 environment is kept for the life of the system to support ISV upgrades, installs, and
 troubleshooting), SIT for promotion testing, a GOLD seed environment that becomes
-Production, a dedicated data-migration environment starting a month before build so
+Production and is decommissioned two months after the first go-live (later waves promote
+through UAT and PROD, so GOLD does not return per wave), a dedicated data-migration
+environment starting a month before build so
 corrupted test runs can't hurt the wider project, a demo environment retained until the
 last go-live for out-of-the-box comparisons, and a hotfix environment after go-live.
 A production-sized performance environment is available as an add-on instance when a

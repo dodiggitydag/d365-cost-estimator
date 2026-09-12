@@ -122,6 +122,7 @@ export const scheduleRuleSchema = z.object({
     .union([z.number().int().positive(), z.object({ input: z.literal('concurrentDevs') })])
     .optional(),
   appliesTo: z.enum(['all', 'firstInstance']).optional(),
+  scope: z.enum(['perRollout', 'firstRollout']).optional(),
   rationale: z.string().min(1),
 });
 
@@ -187,6 +188,11 @@ export const configOverridesSchema = z.object({
   commerce: commerceCatalogSchema.optional(),
 });
 
+const licenseCostModeSchema = z.union([
+  z.object({ kind: z.literal('listPrices') }),
+  z.object({ kind: z.literal('lumpSum'), monthlyTotal: z.number().nonnegative() }),
+]);
+
 export const estimateSchema = z.object({
   schemaVersion: z.literal(1),
   meta: z.object({
@@ -223,12 +229,12 @@ export const estimateSchema = z.object({
     z.object({
       fromMonth: z.number().int().min(1),
       counts: z.record(z.string(), z.number().nonnegative()),
+      // optional: steps saved before per-step pricing existed fall back to licenseCostMode
+      costMode: licenseCostModeSchema.optional(),
     }),
   ).min(1),
-  licenseCostMode: z.union([
-    z.object({ kind: z.literal('listPrices') }),
-    z.object({ kind: z.literal('lumpSum'), monthlyTotal: z.number().nonnegative() }),
-  ]),
+  // Estimate-level default, used by steps that carry no costMode of their own.
+  licenseCostMode: licenseCostModeSchema,
   // Deprecated in favour of licenseSteps; kept optional so older files still parse.
   licenseStartMonth: z.number().int().min(1).optional(),
   copilotAgents: z.array(
@@ -315,5 +321,7 @@ export const estimateSchema = z.object({
     prodLeadMonths: z.number().int().nonnegative(),
     // default({}) keeps estimates saved before this field existed loadable
     prodGrowthGBPerYear: storageGB.default({}),
+    // default(130) keeps estimates saved before this field existed loadable
+    devHoursPerMonth: z.number().nonnegative().default(130),
   }),
 });

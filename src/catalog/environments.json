@@ -25,7 +25,7 @@
   {
     "id": "GOLD",
     "label": "GOLD (seed)",
-    "description": "Stores and prepares approved data and code. As configuration is finalized in UAT, functional users update GOLD so it becomes the seed environment eventually used to create PROD. Deprecated when comfortable after go-live.",
+    "description": "Stores and prepares approved data and code. As configuration is finalized in UAT, functional users update GOLD so it becomes the seed environment eventually used to create PROD. Decommissioned two months after the first go-live, once Production has been created from it.",
     "componentPriceIds": ["env.appInsights", "env.addonTier2"],
     "defaultStorageGB": { "fscmData": 61, "fscmFile": 1, "dvData": 5, "dvFile": 10 }
   },

@@ -59,6 +59,10 @@ resulting windows, so:
 - `appliesTo: "firstInstance"` limits a rule's window to the first instance of a
   multi-instance type — how the default `dev-lead-forever` rule keeps only DEV01
   running past go-live for ISV upgrades, installs, and troubleshooting.
+- `scope: "firstRollout"` evaluates a rule once, against the rollout with the earliest
+  go-live, instead of once per rollout — how the default `gold-through-golive` rule ends
+  GOLD two months after the *first* go-live regardless of how many waves follow. A
+  `goLive` anchor inside such a rule means the first go-live.
 
 Grid overrides are sparse deltas on top of the rules: re-running rules (changing a phase,
 adding a rollout) never destroys your manual cell edits, and every overridden cell is

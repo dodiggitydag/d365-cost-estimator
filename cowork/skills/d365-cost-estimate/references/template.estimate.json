@@ -38,10 +38,11 @@
         "activity": 0,
         "teamMember": 0,
         "device": 0
-      }
+      },
+      "costMode": { "kind": "listPrices" }
     }
   ],
-  "licenseCostMode": { "kind": "lumpSum", "monthlyTotal": 0 },
+  "licenseCostMode": { "kind": "listPrices" },
   "copilotAgents": [
     {
       "id": "m365-copilot-cowork",
@@ -122,6 +123,7 @@
   "gridOverrides": [],
   "settings": {
     "prodLeadMonths": 2,
-    "prodGrowthGBPerYear": { "fscmData": 0, "fscmFile": 0, "dvData": 0, "dvFile": 0 }
+    "prodGrowthGBPerYear": { "fscmData": 0, "fscmFile": 0, "dvData": 0, "dvFile": 0 },
+    "devHoursPerMonth": 130
   }
 }
