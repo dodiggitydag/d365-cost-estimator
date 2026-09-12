@@ -117,10 +117,6 @@ export function Dashboard() {
   return (
     <div>
       <div className="cards">
-        <div className="card">
-          <div className="value">{money(total)}</div>
-          <div className="label">Total over {months} months</div>
-        </div>
         {years.map((y, i) => (
           <div className="card" key={i}>
             <div className="value">{money(y)}</div>
@@ -147,6 +143,10 @@ export function Dashboard() {
         <div className="card">
           <div className="value">{money(avg(monthly.filter((m) => m > 0)))}</div>
           <div className="label">Avg active month</div>
+        </div>
+        <div className="card">
+          <div className="value">{money(total)}</div>
+          <div className="label">Total over {months} months</div>
         </div>
       </div>
 
