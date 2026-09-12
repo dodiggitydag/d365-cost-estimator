@@ -81,6 +81,18 @@ export function App() {
         {config.pricing.version}, Microsoft Licensing Guides). Actual pricing varies by
         agreement.
       </div>
+      <div className="banner info">
+        Have you tried the new Copilot Cowork skill that helps you populate this? It
+        interviews you through the discovery questions and produces an estimate JSON you
+        open here with <strong>Open JSON</strong>.{' '}
+        <a
+          href="https://github.com/dodiggitydag/d365-cost-estimator/tree/master/cowork"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Get the skill
+        </a>
+      </div>
       <main className="page">
         <section id="inputs">
           <h2>

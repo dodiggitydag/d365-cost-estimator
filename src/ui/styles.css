@@ -50,6 +50,12 @@ body {
   padding: 5px 16px;
   font-size: 12.5px;
 }
+.banner.info {
+  background: var(--accent-soft);
+  border-bottom: 1px solid #b9d7f0;
+  color: #0b447a;
+}
+.banner.info a { color: var(--accent); font-weight: 600; }
 
 .app-header { position: sticky; top: 0; z-index: 6; }
 .app-header nav { display: flex; gap: 2px; }
