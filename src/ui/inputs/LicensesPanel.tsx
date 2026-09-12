@@ -103,7 +103,7 @@ export function LicensesPanel() {
               </div>
               {mode.kind === 'lumpSum' && (
                 <div className="row">
-                  <label>Monthly total (USD)</label>
+                  <label>Negotiated monthly license cost</label>
                   <input
                     type="number"
                     min={0}
