@@ -102,12 +102,12 @@ export function App() {
           <div className="panels-grid">
             <div className="panel-col">
               <TeamPanel />
+              <CopilotPanel />
               <ItemsPanel />
             </div>
             <div className="panel-col">
               <LicensesPanel />
               <CommercePanel />
-              <CopilotPanel />
             </div>
             <div className="panel-col">
               <EnvPanel />
