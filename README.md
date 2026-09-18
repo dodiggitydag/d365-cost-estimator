@@ -67,6 +67,8 @@ be exported/imported as `config-overrides.json` to share with a team. If you pre
 change the shipped defaults, edit `src/catalog/*.json` and rebuild.
 
 See [docs/customize.md](docs/customize.md) and [docs/methodology.md](docs/methodology.md).
+To add your own company's IP, prices, and discovery questions to the Cowork skill without
+forking it, see [docs/extending.md](docs/extending.md).
 
 ## Updating prices when Microsoft publishes a new licensing guide
 

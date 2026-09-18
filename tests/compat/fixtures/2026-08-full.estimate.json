@@ -114,7 +114,7 @@
       "toMonth": 48
     },
     {
-      "id": "ip-mca",
+      "id": "ip-partner",
       "name": "Partner IP subscription",
       "category": "custom",
       "monthlyAmount": 500,

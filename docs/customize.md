@@ -1,5 +1,8 @@
 # Customizing the estimator
 
+This page covers the app. To add your organization's content to the Cowork skill (your
+IP, prices, extra questions) without forking it, see [extending.md](extending.md).
+
 Two ways, depending on whether you rebuild:
 
 ## 1. In the app (no rebuild)

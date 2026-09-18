@@ -40,10 +40,19 @@ for the new era.
   discovery answers. Its `references/` mirror `schemas.ts` and the catalogs — update
   them (and rebuild `cowork/dist/` via `cowork/build-skill-zip.ps1`) whenever the
   schema or catalog changes. See `cowork/README.md` for the sync table.
+- The public skill is vendor-neutral. Organization-specific content (company or product
+  names, house IP, extra questions) lives **only** in gitignored `cowork/overlays/<id>/`
+  and is layered in at build time via `<!-- overlay:<anchor> -->` markers in `SKILL.md`.
+  Never add such content to a tracked file; never remove or rename an anchor without
+  noting it in the commit message (overlays break loudly on a missing anchor). Format and
+  workflow: `cowork/README.md` → "Customize for your organization"; tutorial:
+  `docs/extending.md`.
 - Public repo: before publishing, scan for employer or client names, internal
   paths, and partner pricing (cost/margin/discount columns). Match case-sensitively
   and check whole words — a short acronym otherwise hits inside ordinary
-  identifiers and buries the real result.
+  identifiers and buries the real result. `tests/forbidden-terms.test.ts` automates
+  this wherever an overlay's `forbidden-terms.txt` exists (it skips elsewhere), and
+  `build-skill-zip.ps1` refuses to produce a public zip that contains one of those terms.
 
 ## Commands
 

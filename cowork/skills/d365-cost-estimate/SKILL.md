@@ -31,6 +31,8 @@ The output is `<Client>.estimate.json`. The seller opens `estimator.html` in a b
 and clicks **Open JSON** to load it. A copy of `estimator.html` is bundled with this
 skill — offer it to the user if they don't already have the tool.
 
+<!-- overlay:intro -->
+
 ## Workflow
 
 ### Step 1 — Gather the discovery answers
@@ -63,8 +65,9 @@ into at most three conversational messages — never one question at a time.
 15. Do they plan to use M365 Copilot / Cowork with D365? For how many users?
 16. Should Microsoft Fabric be budgeted? (Capacity size if known.)
 17. Are multiple production environments required?
+<!-- overlay:questions -->
 
-**Always close with:** 18. *"What other facts might pertain to making the IT budget?"*
+**Always close with:** *"What other facts might pertain to making the IT budget?"*
 
 Do not ask about HQ location or Azure region — it doesn't affect this estimate.
 
@@ -89,6 +92,7 @@ Read `references/question-mapping.md` and map every answer per its rules. Key po
   `ceil(dev hours ÷ (duration months × 130 productive hours/dev-month))` — state the
   formula with the numbers and ask the user to confirm before finalizing.
 - State every assumption you make. Collect them for the summary in Step 4.
+<!-- overlay:mapping -->
 
 ### Step 3 — Build and validate the JSON
 
@@ -145,6 +149,7 @@ from this skill's folder.
   on **every** `licenseSteps` entry, discount already folded in. Never model a discount
   as a custom row.
 - Currency is USD list pricing throughout.
+<!-- overlay:rules -->
 
 ## Additional Resources
 
@@ -153,3 +158,4 @@ from this skill's folder.
 - **`references/template.estimate.json`** — minimal valid starting file (matches the tool's "New" estimate)
 - **`references/example.estimate.json`** — fully worked two-wave phased rollout with ISVs, agents, and placeholders
 - **`estimator.html`** — the estimator tool itself; give a copy to users who don't have it
+<!-- overlay:resources -->

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defaultConfig } from '../src/model/config';
 import { newEstimate } from '../src/model/estimate';
@@ -33,5 +33,26 @@ describe('cowork skill reference estimates', () => {
     expect(tpl.commerceSteps).toEqual(fresh.commerceSteps);
     expect(tpl.commerceScaleUnits).toEqual(fresh.commerceScaleUnits);
     expect(tpl.commerceRatingsReviews).toBe(fresh.commerceRatingsReviews);
+  });
+});
+
+// Gitignored organization overlays (cowork/overlays/<id>/references/*.estimate.json) get
+// the same treatment when present on this machine; the suite skips them otherwise.
+const overlaysDir = join(__dirname, '..', 'cowork', 'overlays');
+const overlayFiles: string[] = existsSync(overlaysDir)
+  ? readdirSync(overlaysDir).flatMap((id) => {
+      const dir = join(overlaysDir, id, 'references');
+      if (!existsSync(dir)) return [];
+      return readdirSync(dir)
+        .filter((f) => f.endsWith('.estimate.json'))
+        .map((f) => join(dir, f));
+    })
+  : [];
+
+describe.skipIf(overlayFiles.length === 0)('overlay reference estimates (local only)', () => {
+  it.each(overlayFiles)('%s parses and computes', (file) => {
+    const est = parseEstimateJson(readFileSync(file, 'utf-8'), config);
+    const result = computeEstimate(est, config);
+    expect(result.schedule.instances.length).toBeGreaterThan(0);
   });
 });
