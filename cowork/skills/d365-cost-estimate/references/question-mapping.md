@@ -61,7 +61,9 @@ Valid license ids (use these keys exactly; unknown keys are ignored by the engin
 | `teamMember` | Team Members |
 | `device` | Operations – Device (also POS registers) |
 
-Include all ten keys in every step, zero where not sold (matches the tool's UI).
+Include every one of these keys in every step, zero where not sold (matches the tool's
+UI). The same list, generated from the tool's catalog, is in `estimate-schema.md` under
+"Valid ids and keys".
 Customer Insights sold → `customerInsightsAddon: true` (adds Dataverse entitlement).
 
 ### User ramp per wave → multiple `licenseSteps`

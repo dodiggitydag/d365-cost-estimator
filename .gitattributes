@@ -1,0 +1,19 @@
+# One line-ending policy for every platform: LF in the repository and in the working
+# tree. Without this, Windows checkouts (core.autocrlf=true) rewrite files to CRLF and
+# every commit prints "LF will be replaced by CRLF" warnings.
+* text=auto eol=lf
+
+# Windows PowerShell 5.1 is happiest with CRLF scripts.
+*.ps1 text eol=crlf
+
+# The committed single-file build is generated; keep it out of line-level diffs.
+estimator.html text eol=lf -diff linguist-generated
+
+# Never normalize binaries.
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary
+*.xlsx binary
+*.xlsm binary
+*.pdf binary

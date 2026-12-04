@@ -1,5 +1,14 @@
 import { z } from 'zod';
 
+/**
+ * Integer with zod 3 semantics (a plain Number.isInteger test). zod 4's own `.int()`
+ * also rejects integers beyond Number.MAX_SAFE_INTEGER, which zod 3 accepted, and the
+ * month/count inputs do not cap what a user can type, so a saved estimate may hold one.
+ * Narrowing that would reject previously valid files (see CLAUDE.md), so every integer
+ * field goes through this helper instead.
+ */
+const int = () => z.number().refine(Number.isInteger, { error: 'Expected an integer' });
+
 const storagePoolId = z.enum(['fscmData', 'fscmFile', 'dvData', 'dvFile', 'dvLog']);
 
 const storageGB = z.object({
@@ -16,16 +25,18 @@ export const priceEntrySchema = z.object({
   value: z.number().nonnegative(),
   currency: z.literal('USD'),
   unit: z.enum(['user/mo', 'env/mo', 'GB/mo', 'pack', 'mo', 'device/mo', 'agent/mo']),
-  sourceUrl: z.string().url(),
+  sourceUrl: z.url(),
   guideSection: z.string().optional(),
   asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  // Optional: only an announced price entered ahead of its effective date carries it.
+  effectiveFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   notes: z.string().optional(),
 });
 
 export const pricingCatalogSchema = z.object({
   version: z.string().min(1),
   asOf: z.string(),
-  sourceUrl: z.string().url(),
+  sourceUrl: z.url(),
   entries: z.array(priceEntrySchema).superRefine((entries, ctx) => {
     const seen = new Set<string>();
     for (const e of entries) {
@@ -33,6 +44,9 @@ export const pricingCatalogSchema = z.object({
       seen.add(e.id);
     }
   }),
+  // The bundled catalogs carry refresh notes; declared so an override built from one
+  // keeps them instead of having zod strip the key.
+  notes: z.string().optional(),
 });
 
 export const licenseCatalogSchema = z.object({
@@ -94,7 +108,7 @@ export const environmentTypeSchema = z.object({
 });
 
 const anchorOffsetSchema = z.union([
-  z.number().int(),
+  int(),
   z.object({
     setting: z.literal('prodLeadMonths'),
     negate: z.boolean().optional(),
@@ -119,7 +133,7 @@ export const scheduleRuleSchema = z.object({
   from: anchorSchema,
   to: anchorSchema,
   count: z
-    .union([z.number().int().positive(), z.object({ input: z.literal('concurrentDevs') })])
+    .union([int().positive(), z.object({ input: z.literal('concurrentDevs') })])
     .optional(),
   appliesTo: z.enum(['all', 'firstInstance']).optional(),
   scope: z.enum(['perRollout', 'firstRollout']).optional(),
@@ -200,7 +214,7 @@ export const estimateSchema = z.object({
     createdAt: z.string(),
     catalogVersion: z.string(),
   }),
-  horizonMonths: z.number().int().min(1).max(60),
+  horizonMonths: int().min(1).max(60),
   startYearMonth: z.string().regex(/^\d{4}-\d{2}$/).optional(),
   rollouts: z.array(
     z.object({
@@ -211,23 +225,23 @@ export const estimateSchema = z.object({
           id: z.string(),
           kind: z.enum(['initiate', 'implement', 'prepare', 'operate', 'custom']),
           name: z.string(),
-          startMonth: z.number().int().min(1),
-          lengthMonths: z.number().int().min(1),
+          startMonth: int().min(1),
+          lengthMonths: int().min(1),
         }),
       ),
-      goLiveMonthOverride: z.number().int().min(1).optional(),
+      goLiveMonthOverride: int().min(1).optional(),
     }),
   ).min(1),
   team: z.object({
-    concurrentDevs: z.number().int().nonnegative(),
-    functionalConsultants: z.number().int().nonnegative(),
-    solutionArchitects: z.number().int().nonnegative(),
+    concurrentDevs: int().nonnegative(),
+    functionalConsultants: int().nonnegative(),
+    solutionArchitects: int().nonnegative(),
     // default(2) keeps estimates saved before this field existed loadable
-    hostedAgents: z.number().int().nonnegative().default(2),
+    hostedAgents: int().nonnegative().default(2),
   }),
   licenseSteps: z.array(
     z.object({
-      fromMonth: z.number().int().min(1),
+      fromMonth: int().min(1),
       counts: z.record(z.string(), z.number().nonnegative()),
       // optional: steps saved before per-step pricing existed fall back to licenseCostMode
       costMode: licenseCostModeSchema.optional(),
@@ -236,14 +250,14 @@ export const estimateSchema = z.object({
   // Estimate-level default, used by steps that carry no costMode of their own.
   licenseCostMode: licenseCostModeSchema,
   // Deprecated in favour of licenseSteps; kept optional so older files still parse.
-  licenseStartMonth: z.number().int().min(1).optional(),
+  licenseStartMonth: int().min(1).optional(),
   copilotAgents: z.array(
     z.object({
       id: z.string(),
       name: z.string(),
       creditsPerMonth: z.number().nonnegative(),
-      fromMonth: z.number().int().min(1),
-      toMonth: z.number().int().min(1),
+      fromMonth: int().min(1),
+      toMonth: int().min(1),
     }),
   ),
   copilotPacksOwned: z.number().nonnegative(),
@@ -252,7 +266,7 @@ export const estimateSchema = z.object({
   commerceSteps: z
     .array(
       z.object({
-        fromMonth: z.number().int().min(1),
+        fromMonth: int().min(1),
         transactionsPerMonth: z.number().nonnegative(),
         averageOrderValue: z.number().nonnegative(),
       }),
@@ -264,9 +278,9 @@ export const estimateSchema = z.object({
       z.object({
         id: z.string(),
         tier: z.string(),
-        count: z.number().int().nonnegative(),
-        fromMonth: z.number().int().min(1),
-        toMonth: z.number().int().min(1),
+        count: int().nonnegative(),
+        fromMonth: int().min(1),
+        toMonth: int().min(1),
       }),
     )
     .default([]),
@@ -278,7 +292,7 @@ export const estimateSchema = z.object({
       typeId: z.string(),
       name: z.string(),
       storageSteps: z
-        .array(z.object({ fromMonth: z.number().int().min(1), gb: storageGB }))
+        .array(z.object({ fromMonth: int().min(1), gb: storageGB }))
         .optional(),
       fromRule: z.boolean().optional(),
       mirrorProdStorage: z.boolean().optional(),
@@ -292,8 +306,8 @@ export const estimateSchema = z.object({
       name: z.string(),
       category: z.enum(['licensing-ms', 'payg-ms', 'isv', 'custom']),
       monthlyAmount: z.number().nonnegative(),
-      fromMonth: z.number().int().min(1),
-      toMonth: z.number().int().min(1),
+      fromMonth: int().min(1),
+      toMonth: int().min(1),
       sourceUrl: z.string().optional(),
       notes: z.string().optional(),
     }),
@@ -301,7 +315,7 @@ export const estimateSchema = z.object({
   gridOverrides: z.array(
     z.object({
       envInstanceId: z.string(),
-      month: z.number().int().min(1),
+      month: int().min(1),
       active: z.boolean(),
     }),
   ),
@@ -312,13 +326,13 @@ export const estimateSchema = z.object({
       z.string(),
       z.object({
         enabled: z.boolean(),
-        fromMonth: z.number().int().min(1).optional(),
-        toMonth: z.number().int().min(1).optional(),
+        fromMonth: int().min(1).optional(),
+        toMonth: int().min(1).optional(),
       }),
     )
     .optional(),
   settings: z.object({
-    prodLeadMonths: z.number().int().nonnegative(),
+    prodLeadMonths: int().nonnegative(),
     // default({}) keeps estimates saved before this field existed loadable
     prodGrowthGBPerYear: storageGB.default({}),
     // default(130) keeps estimates saved before this field existed loadable

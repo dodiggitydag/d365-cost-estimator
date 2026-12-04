@@ -10,23 +10,31 @@
     "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "validate:catalog": "vitest run tests/catalog.test.ts"
+    "validate:catalog": "vitest run tests/catalog.test.ts",
+    "gen:cowork": "node scripts/gen-cowork.mjs",
+    "verify": "node scripts/verify.mjs",
+    "hooks:install": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "recharts": "^2.15.0",
-    "zod": "^3.24.1",
-    "zustand": "^5.0.3"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^5.7.3",
-    "vite": "^6.0.7",
-    "vite-plugin-singlefile": "^2.1.0",
-    "vitest": "^2.1.8"
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
   }
 }

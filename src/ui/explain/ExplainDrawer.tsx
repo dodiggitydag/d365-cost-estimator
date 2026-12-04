@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useStore } from '../store';
-import { CATEGORY_LABELS, cents, linesFor, money } from '../../engine';
+import { CATEGORY_LABELS, linesFor, linesTotal, money } from '../../engine';
 import type { CostLine, ItemCategory } from '../../engine/types';
 
 /**
@@ -13,19 +13,24 @@ export function ExplainDrawer() {
   const result = useStore((s) => s.result);
   const config = useStore((s) => s.config);
 
-  const lines = useMemo(() => {
-    if (!explain) return [];
-    return linesFor(result.lines, {
+  const { lines, total } = useMemo(() => {
+    if (!explain) return { lines: [], total: 0 };
+    const matched = linesFor(result.lines, {
       month: explain.month,
+      fromMonth: explain.fromMonth,
+      toMonth: explain.toMonth,
       category: explain.category as ItemCategory | undefined,
       envInstanceId: explain.kind === 'cell' ? (explain.envInstanceId ?? null) : undefined,
-    }).sort((a, b) => b.amount - a.amount);
+    });
+    // Totalled in engine order, before the display sort, so the rounding follows the
+    // same path as the dashboard figure that was clicked.
+    const total = linesTotal(matched);
+    return { lines: matched.sort((a, b) => b.amount - a.amount), total };
   }, [explain, result]);
 
   if (!explain) return null;
 
   const rules = config.rules;
-  const total = cents(lines.reduce((s, l) => s + l.amount, 0));
 
   // For a schedule cell, also surface the environment's methodology description
   // and the rule rationale even when the cell has no cost lines.
@@ -52,7 +57,8 @@ export function ExplainDrawer() {
           </button>
         </div>
         <p className="muted">
-          {lines.length} cost line{lines.length === 1 ? '' : 's'} · {money(total)}
+          {lines.length} cost line{lines.length === 1 ? '' : 's'} ·{' '}
+          <span className="explain-total">{money(total)}</span>
         </p>
 
         {cellEnvType && (
@@ -60,22 +66,47 @@ export function ExplainDrawer() {
             <strong>{cellEnvType.label}</strong>
             <p className="why">{cellEnvType.description}</p>
             {cell && (
-              <p className="why">
-                {cell.overridden ? (
-                  <span className="badge override">manual override</span>
-                ) : (
-                  cell.ruleIds.map((rid) => {
-                    const rule = rules.find((r) => r.id === rid);
-                    return (
-                      <span key={rid}>
-                        <span className="badge">{rid}</span>
-                        {rule?.rationale}{' '}
-                      </span>
-                    );
-                  })
+              <>
+                {cell.overridden && (
+                  <p className="why">
+                    <span className="badge override">manual override</span>
+                    Switched {cell.active ? 'on' : 'off'} by hand for this month.
+                    Right-click the cell in the grid to go back to the rule.
+                  </p>
                 )}
-                {!cell.active && ' (environment is OFF this month)'}
-              </p>
+                {/* The rule is shown under an override too: the user needs to see
+                    what they overrode, not just that they did. */}
+                {cell.ruleIds.length > 0 ? (
+                  <p className="why">
+                    {cell.overridden && (
+                      <strong>
+                        {/* Files saved before redundant overrides were dropped can
+                            still hold an "on" override over a rule-scheduled month. */}
+                        {cell.active
+                          ? 'The rules already schedule this month, so the override changes nothing today: '
+                          : `Overrides the rule${cell.ruleIds.length > 1 ? 's' : ''}: `}
+                      </strong>
+                    )}
+                    {cell.ruleIds.map((rid) => {
+                      const rule = rules.find((r) => r.id === rid);
+                      return (
+                        <span key={rid}>
+                          <span className="badge">{rid}</span>
+                          {rule?.rationale}{' '}
+                        </span>
+                      );
+                    })}
+                  </p>
+                ) : (
+                  <p className="why">
+                    No rule schedules this environment in this month
+                    {cell.overridden ? ', so without the override it would be off.' : '.'}
+                  </p>
+                )}
+                {!cell.active && (
+                  <p className="why">The environment is OFF this month.</p>
+                )}
+              </>
             )}
           </div>
         )}
@@ -133,7 +164,10 @@ function ExplainLine({ line }: { line: CostLine }) {
             <a href={p.sourceUrl} target="_blank" rel="noreferrer">
               {p.guideSection ?? p.sourceUrl}
             </a>{' '}
-            <span className="muted">(as of {p.asOf})</span>
+            <span className="muted">
+              (as of {p.asOf}
+              {p.effectiveFrom && `; announced price, effective from ${p.effectiveFrom}`})
+            </span>
           </p>
         ) : null;
       })}

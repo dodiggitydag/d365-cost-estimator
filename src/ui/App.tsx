@@ -12,7 +12,19 @@ import { ExplainDrawer } from './explain/ExplainDrawer';
 import { SettingsPanel } from './settings/SettingsPanel';
 import { JsonFileButton } from './JsonFileButton';
 import { CollapseAllButton } from './CollapseAllButton';
-import { downloadJson, isoDateStamp, parseEstimateJson } from '../model/persistence';
+import { Warnings } from './Warnings';
+import { CatalogPinBanner, PriceBanner } from './CatalogBanner';
+import {
+  ErrorBanner,
+  QuarantinedOverridesBanner,
+  RejectedEstimateBanner,
+} from './RecoveryBanners';
+import {
+  downloadJson,
+  explainError,
+  isoDateStamp,
+  parseEstimateJson,
+} from '../model/persistence';
 import { exportXlsx } from '../export/xlsx';
 
 declare const __BUILD_DATE__: string;
@@ -20,6 +32,7 @@ declare const __BUILD_DATE__: string;
 export function App() {
   const estimate = useStore((s) => s.estimate);
   const config = useStore((s) => s.config);
+  const overrides = useStore((s) => s.overrides);
   const result = useStore((s) => s.result);
   const update = useStore((s) => s.update);
   const reset = useStore((s) => s.reset);
@@ -55,9 +68,13 @@ export function App() {
         </button>
         <JsonFileButton
           label="Open JSON"
-          tooltip="Open a previously saved estimate JSON file (replaces what's on screen)"
-          onText={(text) => update(() => parseEstimateJson(text, config))}
-          onError={(err) => alert(`Not a valid estimate file:\n${String(err)}`)}
+          tooltip="Open a previously saved estimate JSON file. It replaces what's on screen, so you are asked to confirm first."
+          confirmMessage={
+            'Opening a file replaces the values currently in the estimator. ' +
+            'They will be lost unless you have saved them with Save JSON.\n\nOpen a file anyway?'
+          }
+          onText={(text) => update(() => parseEstimateJson(text, overrides))}
+          onError={(err) => alert(`Not a valid estimate file:\n${explainError(err)}`)}
         />
         <button
           className="primary"
@@ -76,11 +93,11 @@ export function App() {
           New
         </button>
       </header>
-      <div className="banner">
-        Budgetary estimate only — USD list prices as of {config.pricing.asOf} (catalog{' '}
-        {config.pricing.version}, Microsoft Licensing Guides). Actual pricing varies by
-        agreement.
-      </div>
+      <QuarantinedOverridesBanner />
+      <RejectedEstimateBanner />
+      <ErrorBanner />
+      <PriceBanner />
+      <CatalogPinBanner />
       <div className="banner info">
         Have you tried the new Copilot Cowork skill that helps you populate this? It
         interviews you through the discovery questions and produces an estimate JSON you
@@ -99,6 +116,7 @@ export function App() {
             Inputs
             <CollapseAllButton selector="#inputs .panel-col > details.section" />
           </h2>
+          <Warnings warnings={result.inputWarnings} title="Check the inputs" />
           <div className="panels-grid">
             <div className="panel-col">
               <TeamPanel />

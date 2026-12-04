@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
-import { defaultConfig, type ConfigOverrides } from '../../model/config';
-import { downloadJson, parseOverridesJson } from '../../model/persistence';
+import { priceCustomizations } from '../../model/catalogs';
+import { effectiveConfig, type ConfigOverrides } from '../../model/config';
+import { downloadJson, explainError, parseOverridesJson } from '../../model/persistence';
 import { configOverridesSchema } from '../../model/schemas';
 import { JsonFileButton } from '../JsonFileButton';
 
@@ -11,7 +12,7 @@ const SECTIONS: { key: SectionKey; label: string; help: string }[] = [
   {
     key: 'pricing',
     label: 'Prices',
-    help: 'Every price with its licensing-guide citation. Update when Microsoft publishes a new guide.',
+    help: 'Every price with its licensing-guide citation, for the catalog this estimate is priced on. Only the entries you change are kept as your customizations; the rest keep following the bundled catalogs, so a price refresh still reaches them. Leave "version" alone: it names the catalog your edits are compared against.',
   },
   {
     key: 'licenses',
@@ -35,7 +36,11 @@ const SECTIONS: { key: SectionKey; label: string; help: string }[] = [
   },
 ];
 
-/** Validate one section with the same schema the file-import path uses. */
+/**
+ * Validate one section with the same schema the file-import path uses. This checks
+ * the section on its own; what it references in the other sections is checked by
+ * the store's `setOverrides`, on the config as a whole, before anything is saved.
+ */
 function validateSection(key: SectionKey, data: unknown): void {
   configOverridesSchema.shape[key].unwrap().parse(data);
 }
@@ -44,13 +49,13 @@ export function SettingsPanel() {
   const config = useStore((s) => s.config);
   const overrides = useStore((s) => s.overrides);
   const setOverrides = useStore((s) => s.setOverrides);
+  const [error, setError] = useState<string | null>(null);
 
   return (
     <div>
       <p className="help">
         These are the editable defaults. Changes apply immediately, persist in this
-        browser, and can be exported as a <code>config-overrides.json</code> to share —
-        no rebuild needed. Rebuilders can instead edit <code>src/catalog/*.json</code>.
+        browser, and can be exported as a <code>config-overrides.json</code> to share.
       </p>
       <div className="row">
         <button
@@ -62,16 +67,24 @@ export function SettingsPanel() {
         <JsonFileButton
           label="Import overrides…"
           small
-          tooltip="Load a config-overrides.json — its sections replace the bundled defaults"
-          onText={(text) => setOverrides(parseOverridesJson(text))}
-          onError={(err) => alert(`Invalid config-overrides.json:\n${String(err)}`)}
+          tooltip="Load a config-overrides.json — its sections replace the bundled defaults; in Prices, only the entries that differ from the bundled catalog are kept. A file that refers to something that does not exist is not applied."
+          onText={(text) => {
+            setOverrides(parseOverridesJson(text));
+            setError(null);
+          }}
+          onError={(err) => setError(`Import failed, nothing was changed.\n${explainError(err)}`)}
         />
         <button
           className="danger"
           title="Discard every customization in all five sections and return to the bundled catalog"
           onClick={() => {
-            if (confirm('Discard all config customizations and restore defaults?'))
+            if (!confirm('Discard all config customizations and restore defaults?')) return;
+            try {
               setOverrides(null);
+              setError(null);
+            } catch (err) {
+              setError(`Defaults not restored. ${explainError(err)}`);
+            }
           }}
         >
           Restore defaults
@@ -82,6 +95,11 @@ export function SettingsPanel() {
           <span className="badge">defaults</span>
         )}
       </div>
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
       {SECTIONS.map((s) => (
         <SectionEditor key={s.key} section={s} />
       ))}
@@ -97,6 +115,7 @@ function SectionEditor({
   const config = useStore((s) => s.config);
   const overrides = useStore((s) => s.overrides);
   const setOverrides = useStore((s) => s.setOverrides);
+  const pinnedVersion = useStore((s) => s.estimate.meta.catalogVersion);
   const current = config[section.key];
   const [text, setText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -113,7 +132,7 @@ function SectionEditor({
       setError(null);
       setText(null);
     } catch (err) {
-      setError(`${errPrefix}${String(err)}`);
+      setError(`${errPrefix}${explainError(err)}`);
     }
   };
 
@@ -121,17 +140,33 @@ function SectionEditor({
     if (!overrides) return;
     const next = { ...overrides };
     delete next[section.key];
-    setOverrides(Object.keys(next).length ? next : null);
-    setText(null);
-    setError(null);
+    try {
+      // Can be refused: another customized section may rely on an entry only this
+      // one adds (a license type priced by a custom price id).
+      setOverrides(Object.keys(next).length ? next : null);
+      setText(null);
+      setError(null);
+    } catch (err) {
+      setError(`Not reverted. ${explainError(err)}`);
+    }
   };
 
   const isOverridden = overrides?.[section.key] !== undefined;
+  // A saved pricing override is a whole catalog, but only the entries that differ
+  // from the bundled one are in effect; an untouched copy customizes nothing.
+  const customPrices = useMemo(
+    () => (overrides?.pricing ? priceCustomizations(overrides.pricing).length : 0),
+    [overrides?.pricing],
+  );
+  const badge =
+    section.key !== 'pricing'
+      ? isOverridden && 'customized'
+      : customPrices > 0 && `${customPrices} customized`;
 
   return (
     <details className="section">
       <summary>
-        {section.label} {isOverridden && <span className="badge override">customized</span>}
+        {section.label} {badge && <span className="badge override">{badge}</span>}
       </summary>
       <div className="body">
         <p className="help">{section.help}</p>
@@ -141,11 +176,15 @@ function SectionEditor({
           onChange={(ev) => setText(ev.target.value)}
           spellCheck={false}
         />
-        {error && <p className="error-text">{error}</p>}
+        {error && (
+          <p className="error-text" role="alert">
+            {error}
+          </p>
+        )}
         <div className="row">
           <button
             className="primary"
-            title="Check the JSON above against the schema and make it the active config"
+            title="Check the JSON above against the schema and against the other sections it refers to, then make it the active config. Nothing is saved if either check fails."
             onClick={() => text !== null && applyText(text)}
             disabled={text === null}
           >
@@ -169,7 +208,11 @@ function SectionEditor({
             className="small"
             title="Fill the editor with the factory default for comparison or as a starting point — nothing applies until Validate & apply"
             onClick={() =>
-              setText(JSON.stringify(defaultConfig()[section.key], null, 2))
+              // For Prices the default is the catalog this estimate is priced on,
+              // not the newest: applying the newest here would customize nothing.
+              setText(
+                JSON.stringify(effectiveConfig(null, pinnedVersion)[section.key], null, 2),
+              )
             }
           >
             Load default into editor
@@ -186,9 +229,9 @@ function SectionEditor({
           <JsonFileButton
             label="Import JSON…"
             small
-            tooltip="Load a JSON file into this section (validated, applied immediately)"
+            tooltip="Load a JSON file into this section. It is validated like an edit and applied immediately; a file that fails either check is not applied."
             onText={(t) => applyText(t, 'Import failed: ')}
-            onError={(err) => setError(`Import failed: ${String(err)}`)}
+            onError={(err) => setError(`Import failed: ${explainError(err)}`)}
           />
           <span className="help">
             share just this section (e.g. your environment plan) as a file

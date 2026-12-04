@@ -1,4 +1,4 @@
-﻿import ExcelJS from 'exceljs';
+import ExcelJS from 'exceljs';
 import type {
   Estimate,
   EstimateResult,
@@ -19,6 +19,7 @@ import {
 import { stepCostMode, subscriptionStartMonth } from '../engine/licensing';
 import { mirrorsProdStorage, mirrorSourceFor } from '../engine/storage';
 import { STORAGE_POOLS, STORAGE_POOL_LABELS } from '../engine/types';
+import { catalogPin } from '../model/catalogs';
 import { isoDateStamp, triggerDownload } from '../model/persistence';
 
 const MONEY_FMT = '#,##0.00;[Red]-#,##0.00';
@@ -56,7 +57,19 @@ export async function buildWorkbook(
   const addKV = (k: string, v: string | number) => inputs.addRow([k, v]);
   addKV('Estimate', estimate.meta.name);
   addKV('Created', estimate.meta.createdAt);
-  addKV('Catalog version', estimate.meta.catalogVersion);
+  // The catalog every figure in the workbook was computed with, read from the config
+  // and not from the estimate: the estimate's own field can name a catalog this build
+  // does not carry, and the sheet used to print that beside prices from another one.
+  const pin = catalogPin(estimate.meta.catalogVersion);
+  const pricedOn = `${config.pricing.version} (refreshed ${config.pricing.asOf})`;
+  addKV(
+    'Priced on catalog',
+    pin.status === 'unknown'
+      ? `${pricedOn} — the estimate names ${pin.requested}, which this build does not carry`
+      : pin.status === 'older'
+        ? `${pricedOn} — the catalog the estimate was saved with; ${pin.latest} is newer and was not applied`
+        : pricedOn,
+  );
   addKV('Horizon (months)', months);
   if (estimate.startYearMonth) addKV('Anticipated start', estimate.startYearMonth);
   addKV('Concurrent developers', estimate.team.concurrentDevs);
@@ -231,9 +244,9 @@ export async function buildWorkbook(
 
   // --- Assumptions -----------------------------------------------------------
   const assumptions = wb.addWorksheet('Assumptions');
-  assumptions.columns = [{ width: 44 }, { width: 14 }, { width: 12 }, { width: 60 }, { width: 12 }];
+  assumptions.columns = [{ width: 44 }, { width: 14 }, { width: 12 }, { width: 60 }, { width: 12 }, { width: 14 }];
   assumptions.addRow([
-    'BUDGETARY ESTIMATE ONLY — USD list prices as of the dates below. Actual pricing varies by agreement (EA/CSP, discounts). No inflation or future Microsoft price changes are assumed. Environments are created, destroyed, and rescheduled as needed to support efficient project work.',
+    'BUDGETARY ESTIMATE ONLY — USD list prices, each last verified on the date in its row. Actual pricing varies by agreement (EA/CSP, discounts). No inflation is assumed, and no future Microsoft price change other than an announced one, which is dated in the Effective from column. Environments are created, destroyed, and rescheduled as needed to support efficient project work.',
   ]).font = { bold: true };
   const guidance: [string, string][] = [
     ['Dynamics 365 licensing guidance', 'https://www.microsoft.com/licensing/guidance/Dynamics-365'],
@@ -254,10 +267,26 @@ export async function buildWorkbook(
     for (const w of result.warnings) assumptions.addRow([w.message]);
     assumptions.addRow([]);
   }
-  const hdr = assumptions.addRow(['Price', 'Value', 'Unit', 'Source', 'As of']);
+  // Same reasoning for inputs the engine could not use: the workbook shows a total
+  // without the row, and nothing else in it says a row was skipped.
+  if (result.inputWarnings.length > 0) {
+    assumptions.addRow([`INPUT WARNINGS (${result.inputWarnings.length})`]).font = {
+      bold: true,
+    };
+    for (const w of result.inputWarnings) assumptions.addRow([w.message]);
+    assumptions.addRow([]);
+  }
+  const hdr = assumptions.addRow(['Price', 'Value', 'Unit', 'Source', 'As of', 'Effective from']);
   hdr.font = { bold: true };
   for (const p of config.pricing.entries) {
-    const r = assumptions.addRow([p.label, p.value, p.unit, p.guideSection ?? p.sourceUrl, p.asOf]);
+    const r = assumptions.addRow([
+      p.label,
+      p.value,
+      p.unit,
+      p.guideSection ?? p.sourceUrl,
+      p.asOf,
+      p.effectiveFrom ?? '',
+    ]);
     r.getCell(2).numFmt = MONEY_FMT;
     r.getCell(4).value = { text: p.guideSection ?? p.sourceUrl, hyperlink: p.sourceUrl };
   }

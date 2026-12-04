@@ -133,13 +133,22 @@ export function grandTotal(monthly: number[]): number {
   return cents(monthly.reduce((a, b) => a + b, 0));
 }
 
-/** Lines contributing to one displayed cell — for explanation drill-ins. */
-export function linesFor(
-  lines: CostLine[],
-  filter: { month?: number; category?: ItemCategory; envInstanceId?: string | null },
-): CostLine[] {
+export interface LineFilter {
+  month?: number;
+  /** Inclusive month range, e.g. a year bucket; either end may be left open. */
+  fromMonth?: number;
+  toMonth?: number;
+  category?: ItemCategory;
+  /** `null` selects tenant-level lines (no environment); unset = any. */
+  envInstanceId?: string | null;
+}
+
+/** Lines contributing to one displayed figure — for explanation drill-ins. */
+export function linesFor(lines: CostLine[], filter: LineFilter): CostLine[] {
   return lines.filter((l) => {
     if (filter.month !== undefined && l.month !== filter.month) return false;
+    if (filter.fromMonth !== undefined && l.month < filter.fromMonth) return false;
+    if (filter.toMonth !== undefined && l.month > filter.toMonth) return false;
     if (filter.category !== undefined && l.category !== filter.category) return false;
     if (filter.envInstanceId !== undefined) {
       const key = l.envInstanceId ?? null;
@@ -147,4 +156,20 @@ export function linesFor(
     }
     return true;
   });
+}
+
+/**
+ * Total of a set of lines, rounded the way every displayed figure is: accumulated
+ * per month (as `monthlyTotals`/`byCategoryMonth` do), then summed. A drill-in that
+ * totals its lines this way matches the figure that was clicked to the cent, where a
+ * single sum-then-round could land a cent away.
+ */
+export function linesTotal(lines: CostLine[]): number {
+  const byMonth = new Map<number, number>();
+  for (const line of lines) {
+    byMonth.set(line.month, cents((byMonth.get(line.month) ?? 0) + line.amount));
+  }
+  let total = 0;
+  for (const v of byMonth.values()) total += v;
+  return cents(total);
 }

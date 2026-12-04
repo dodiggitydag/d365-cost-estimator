@@ -18,6 +18,30 @@ apply**. Changes:
 
 “Restore defaults” returns to the bundled catalog.
 
+### How price customizations apply
+
+Prices are customized **per entry**, the other four sections as a whole.
+
+The Prices editor shows, and a `config-overrides.json` stores, a complete pricing
+catalog. Only the entries that differ from the bundled catalog the file was built from
+count as yours; that catalog is the one named by the file's own `version` field, so
+leave `version` as you found it. Everything you did not touch keeps following the
+bundled catalogs, including the next price refresh. In practice:
+
+- Change one price and one price is customized. The section header and the banner at
+  the top of the app show the count.
+- Your entries win over every bundled catalog, whichever one an estimate is priced on.
+- Removing an entry from the JSON does not delete the price; it goes back to the
+  bundled value. To retire a price, set its `value` to 0.
+- An entry under an id the bundled catalogs do not have is kept as an addition.
+- If `version` names a catalog the app does not bundle (your own house catalog, say),
+  there is nothing to compare against, so every entry in the file is taken as written.
+- “Revert to bundled default” under Prices drops all of them; a
+  `config-overrides.json` exported from Settings re-imports to the same prices.
+
+Which bundled catalog an estimate is priced on, and how to move it to a newer one, is
+covered in [update-prices.md](update-prices.md#what-happens-to-saved-estimates).
+
 ### Common edits
 
 - **Add an environment type**: append to the Environment plan array — give it an `id`,
@@ -35,7 +59,8 @@ apply**. Changes:
   `{ "setting": "prodLeadMonths", "negate": true }` is how the default `prod-lead` rule
   ties PROD's start to the "PROD lead time" input.
 - **Price a Tier-4 performance environment**: set `env.perfTier`'s `value` in Prices —
-  it ships as 0 because add-on environment pricing depends on your agreement.
+  it ships as 0 because add-on environment pricing depends on your agreement. That one
+  entry becomes your customization and survives price refreshes.
 - **Adjust Commerce sizing**: the e-Commerce tier/band transaction matrices, AOV band
   boundaries, and Scale Unit sizes live in **Commerce tiers & bands**; the dollar values
   they reference stay in **Prices** (`commerce.*` entries). If Microsoft changes the
@@ -48,6 +73,11 @@ apply**. Changes:
 Edit `src/catalog/*.json` and run `npm run build`. The single-file `estimator.html` then
 ships your defaults to everyone who downloads it. Schemas in `src/model/schemas.ts` are
 enforced by `npm run validate:catalog` and the test suite.
+
+Prices are the exception to "edit": `src/catalog/` holds one `pricing.v<YYYY-MM>.json`
+per published catalog and saved estimates are priced on the one they name, so never
+change or delete a published one. Add a new file with a higher version instead
+([update-prices.md](update-prices.md)).
 
 ## Scheduling rule semantics
 

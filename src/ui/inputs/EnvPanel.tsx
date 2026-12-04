@@ -1,5 +1,6 @@
 import { useStore } from '../store';
 import { instanceStorageAt, mirrorsProdStorage } from '../../engine';
+import { addEnvInstance, removeEnvInstance } from '../../model/estimate';
 import { STORAGE_POOLS } from '../../engine/types';
 import type { EnvInstance, StoragePool } from '../../engine/types';
 import { NumberRow } from './NumberRow';
@@ -133,27 +134,7 @@ export function EnvPanel() {
                 <button
                   className="small danger"
                   title="Remove this environment from the plan"
-                  onClick={() =>
-                    update((e) => {
-                      // Rule-derived instances would regenerate, so they are
-                      // disabled by id; user-added ones are deleted outright.
-                      const isManual = e.environments.some(
-                        (x) => x.id === inst.id && !x.fromRule,
-                      );
-                      return {
-                        ...e,
-                        disabledEnvIds: isManual
-                          ? e.disabledEnvIds
-                          : [...e.disabledEnvIds, inst.id],
-                        environments: isManual
-                          ? e.environments.filter((x) => x.id !== inst.id)
-                          : e.environments,
-                        gridOverrides: e.gridOverrides.filter(
-                          (o) => o.envInstanceId !== inst.id,
-                        ),
-                      };
-                    })
-                  }
+                  onClick={() => update((e) => removeEnvInstance(e, config, inst.id))}
                 >
                   remove
                 </button>
@@ -212,22 +193,7 @@ export function EnvPanel() {
               const typeId = ev.target.value;
               if (!typeId) return;
               ev.target.value = '';
-              update((e) => {
-                const t = config.environments.find((x) => x.id === typeId)!;
-                const n =
-                  result.schedule.instances.filter((i) => i.typeId === typeId).length + 1;
-                return {
-                  ...e,
-                  environments: [
-                    ...e.environments,
-                    {
-                      id: `${typeId}-x${n}`,
-                      typeId,
-                      name: `${t.label} ${n} (added)`,
-                    },
-                  ],
-                };
-              });
+              update((e) => addEnvInstance(e, config, typeId));
             }}
           >
             <option value="">choose type…</option>

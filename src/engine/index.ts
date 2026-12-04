@@ -5,6 +5,7 @@ import { computeCopilot } from './copilot';
 import { computeCommerce } from './commerce';
 import { computeLicensing } from './licensing';
 import { computeCustomItems, computeEnvironmentCosts } from './costs';
+import { inputWarnings } from './warnings';
 
 export * from './types';
 export * from './aggregate';
@@ -14,7 +15,9 @@ export {
   scheduleWarnings,
   firstRollout,
   devEnvironmentMonths,
+  ruleGeneratedInstanceIds,
 } from './schedule';
+export { inputWarnings } from './warnings';
 export {
   includedGB,
   neededGB,
@@ -58,5 +61,6 @@ export function computeEstimate(
       month: goLiveMonth(r),
     })),
     warnings: scheduleWarnings(estimate, config, schedule),
+    inputWarnings: inputWarnings(estimate, config),
   };
 }

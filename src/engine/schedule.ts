@@ -207,17 +207,12 @@ export function resolveRuleCount(
   return estimate.team[rule.count.input];
 }
 
-/**
- * Derive the environment instance list: instances the rules require (e.g. one DEV
- * per concurrent developer) merged with instances the user added manually.
- * User-added instances (fromRule !== true) are always kept.
- */
-export function deriveInstances(
+/** The instances the rules call for, before any saved customization is applied. */
+function ruleGeneratedInstances(
   estimate: Estimate,
   config: EstimatorConfig,
 ): EnvInstance[] {
-  const instances: EnvInstance[] = [];
-
+  const generated: EnvInstance[] = [];
   for (const envType of config.environments) {
     const envRules = config.rules.filter((r) => r.envTypeId === envType.id);
     if (envRules.length === 0) continue;
@@ -230,13 +225,38 @@ export function deriveInstances(
         ? `${envType.id}${String(i).padStart(2, '0')}`
         : envType.id;
       const name = envType.allowMultiple ? `${envType.label} ${i}` : envType.label;
-      // Preserve user customizations (storage steps, name) on regenerated instances.
-      const existing = estimate.environments.find((e) => e.id === id);
-      instances.push(
-        existing ?? { id, typeId: envType.id, name, fromRule: true },
-      );
+      generated.push({ id, typeId: envType.id, name, fromRule: true });
     }
   }
+  return generated;
+}
+
+/**
+ * Ids of the instances the current rules generate (PROD, UAT, DEV01…), whether or
+ * not the user has disabled them. This — not the stored `fromRule` flag — is what
+ * decides if an instance would come back after being deleted: hand-written and
+ * generated estimates often save a rule-derived id without the flag.
+ */
+export function ruleGeneratedInstanceIds(
+  estimate: Estimate,
+  config: EstimatorConfig,
+): Set<string> {
+  return new Set(ruleGeneratedInstances(estimate, config).map((i) => i.id));
+}
+
+/**
+ * Derive the environment instance list: instances the rules require (e.g. one DEV
+ * per concurrent developer) merged with instances the user added manually.
+ * User-added instances (fromRule !== true) are always kept.
+ */
+export function deriveInstances(
+  estimate: Estimate,
+  config: EstimatorConfig,
+): EnvInstance[] {
+  // Preserve user customizations (storage steps, name) on regenerated instances.
+  const instances = ruleGeneratedInstances(estimate, config).map(
+    (generated) => estimate.environments.find((e) => e.id === generated.id) ?? generated,
+  );
 
   // User-added instances of types without rules, or extras beyond the rule count.
   for (const inst of estimate.environments) {

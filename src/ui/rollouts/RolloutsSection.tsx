@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { useStore } from '../store';
-import { addRollout, patchById } from '../../model/estimate';
+import { addPhase, addRollout, patchById } from '../../model/estimate';
 import { goLiveMonth, monthLabel, parseYearMonth } from '../../engine';
 import type { Phase, PhaseKind, Rollout } from '../../engine/types';
 import { Warnings } from '../Warnings';
@@ -165,20 +165,7 @@ export function RolloutsSection() {
                           <button
                             className="small"
                             title="Add a phase to this rollout (rules anchor to phase kinds, so set the kind)"
-                            onClick={() =>
-                              patchRollout(r.id, {
-                                phases: [
-                                  ...r.phases,
-                                  {
-                                    id: `${r.id}-p${Date.now()}`,
-                                    kind: 'custom',
-                                    name: 'New phase',
-                                    startMonth: 1,
-                                    lengthMonths: 1,
-                                  },
-                                ],
-                              })
-                            }
+                            onClick={() => patchRollout(r.id, { phases: addPhase(r).phases })}
                           >
                             + phase
                           </button>

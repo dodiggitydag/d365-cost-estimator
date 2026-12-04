@@ -18,13 +18,46 @@ new guide PDFs, to an AI assistant (Claude, Copilot, etc.) and review the diff i
    Plus the Azure DevOps pricing page for the AzDO entries.
 
    Note: some prices are **no longer printed in any guide** (observed August 2026 and
-   still true in the September 2026 edition: attach, Team Members, Operations
-   Activity/Device, and the Operations database/file
+   still true in the September and December 2026 editions: attach, Team Members,
+   Operations Activity/Device, and the Operations database/file
    storage add-ons). For those, check the product pricing pages
    (microsoft.com/en-us/dynamics-365/products/*/pricing), then fall back to the CSP price
    sheet as described below. Watch out for subscription add-on vs pay-as-you-go meter
    prices for the same capacity (e.g. Dataverse File is $2/GB as an add-on but $2.40/GB on
    the meter) — this catalog uses the subscription add-on prices.
+
+   Only bump an entry's `asOf` when its price was actually re-confirmed in this pass. A
+   price the guides do not print keeps the date of the NCE sheet or pricing page it was
+   last checked against, so the catalog shows which numbers are stale (December 2026:
+   the NCE sheet on hand was still the 2026-08-24 snapshot, so those entries stayed at
+   2026-09-01). The app reads those dates: its banner states how many prices were last
+   verified more than 12 months ago and lists them, so a date bumped without a check
+   hides a stale price from every user.
+
+### Announced future prices
+
+A guide sometimes prints the current price with a dated footnote for the next one.
+Precedent, December 2026: the Copilot Studio capacity pack is printed as $200 with
+"Effective January 1, 2027, the price will increase to $250". Estimates built on this
+catalog are priced months ahead, so the catalog took the **future** price. Enter such
+a price like this:
+
+- `value`: the announced price.
+- `asOf`: the date you checked it, as for every other entry (2026-12-01 in the
+  precedent). **`asOf` is always the date checked, never an effective date.** A future
+  `asOf` claims a verification that has not happened, and `npm run validate:catalog`
+  rejects an `asOf` later than the month the catalog is named for.
+- `effectiveFrom`: the date the price takes effect (`"2027-01-01"`). It must be later
+  than `asOf`. Leave the field out of every price that is already in effect.
+- `notes`: the current price and the footnote, quoted.
+
+Until that date the app's banner counts the entry as an announced price not yet in
+effect, and the explain drawer and the Excel Assumptions sheet show the effective date
+beside it. When a later refresh re-confirms the price after it has taken effect, the
+new catalog drops `effectiveFrom`; the published catalog is left as it is.
+
+If the effective date is more than a few months out, keep the current price instead and
+record the announced one in `notes`.
 
 ### Fallback: the NCE (CSP) price sheet
 
@@ -86,10 +119,18 @@ Commerce Ratings and Reviews"). Two Commerce-specific gotchas:
   `commerce.json` and the engine before charging for them. Related: the same edition
   notes that Operations – Order Lines does **not** entitle the retail transaction
   tables or retail order processing workflows — those need the Headless add-ons.
+  December 2026: still no price in the guide. The Commerce pricing page
+  (microsoft.com/en-us/dynamics-365/products/commerce/pricing, checked 2026-12-01) now
+  lists one "headless add on" at $4,200 per tenant/month, paid yearly, without saying
+  which of the two SKUs it is, so both entries stay at $0. The same edition adds usage
+  terms (orchestration capacity can also cover imports; an annual average of 50
+  supporting API calls per transaction and 20 lines per imported transaction) —
+  recorded in the entries' `notes`.
 
-2. **Locate each catalog entry in the guide.** Open
-   `src/catalog/pricing.v<current>.json`. Every entry has a `guideSection` naming the
-   table or heading it came from. For each entry, find the current value in the new
+2. **Locate each catalog entry in the guide.** Open the newest
+   `src/catalog/pricing.v<YYYY-MM>.json` (the folder keeps every catalog ever
+   published; work from the highest version). Every entry has a `guideSection` naming
+   the table or heading it came from. For each entry, find the current value in the new
    guide.
 
 3. **Produce a diff for review** before changing anything:
@@ -107,11 +148,36 @@ Commerce Ratings and Reviews"). Two Commerce-specific gotchas:
    `src/catalog/commerce.json`: the e-Commerce tier/band transaction matrices and Scale
    Unit device entitlements.
 
-5. **Write the new catalog**: copy `pricing.v<old>.json` to `pricing.vYYYY-MM.json`
-   (year-month of the new guide), update `version`, `asOf` (top level and per changed
-   entry), values, and `sourceUrl`s. Update the import in `src/model/config.ts` to the
-   new file. Keep the old file in git history (delete the old file in the same commit —
-   the version lives on in history and in saved estimates' `catalogVersion`).
+5. **Write the new catalog as a new file**: copy the newest `pricing.v<old>.json` to
+   `pricing.vYYYY-MM.json` (year-month of the new guide) and update `version`, `asOf`
+   (top level and per re-confirmed entry), values, and `sourceUrl`s. Adding the file is
+   the whole code change: `src/model/catalogs.ts` bundles every `pricing.v*.json` it
+   finds and treats the highest `version` as the latest, so there is no import to edit.
+
+   **Never delete or edit a published catalog.** Every catalog that has shipped stays
+   in `src/catalog/` unchanged, because a saved estimate is priced on the catalog its
+   `meta.catalogVersion` names (see "What happens to saved estimates" below). Deleting
+   one would silently reprice every estimate saved on it; editing one would change
+   their totals without a trace. A mistake found in a published catalog is corrected
+   in the next one.
+
+   Rules the test suite enforces for every bundled catalog: the file is named
+   `pricing.v<version>.json`, `version` is `YYYY-MM` and unique, every entry validates
+   and carries no key the schema does not know, and every price id that
+   `licenses.json`, `environments.json` and `commerce.json` reference resolves. You may
+   add ids. Do not drop an id those files still reference.
+
+   Then run `npm run gen:cowork`. It sets `meta.catalogVersion` in the Cowork skill's
+   reference estimates (`cowork/skills/d365-cost-estimate/references/*.estimate.json`)
+   and the latest version quoted in `estimate-schema.md` to the new catalog, so
+   estimates the skill generates open on the latest prices without a reprice prompt.
+   `npm test` fails until this has been run. If a price the skill's prose quotes changed
+   (Azure DevOps seats and agents, credits per pack), edit that prose by hand: see the
+   sync table in [../cowork/README.md](../cowork/README.md).
+
+   Leave `samples/*.estimate.json` alone. Each is pinned to the catalog it was written
+   with and `tests/samples.test.ts` holds its totals to hand-checked figures; like any
+   saved estimate, a sample keeps its prices until someone reprices it.
 
 6. **Validate and test**:
 
@@ -119,13 +185,39 @@ Commerce Ratings and Reviews"). Two Commerce-specific gotchas:
    npm run validate:catalog
    npm test
    npm run build
+   npm run verify
    ```
 
 7. **Record it**: note the change in the commit message (e.g. "pricing 2026-04: F&SCM
-   data add-on 40→38, Copilot pack 200→180"). Saved estimates remember the
-   `catalogVersion` they were built with; reopening one under a newer catalog recomputes
-   with current prices — tell stakeholders when a saved estimate's total moves because of
-   a price refresh, not a scope change.
+   data add-on 40→38, Copilot pack 200→180").
+
+## What happens to saved estimates
+
+A price refresh does not move a saved total. Each estimate records the catalog it is
+priced on in `meta.catalogVersion`:
+
+- A **new** estimate is priced on the latest catalog.
+- An estimate **reopened later** (Open JSON, or the browser's autosave) stays on the
+  catalog it names: the same prices and the same total as the day it was saved. A
+  banner says which catalog that is, that a newer one is bundled, the total on each
+  with the difference, and (expandable) every price that differs between the two.
+- **Reprice to <latest>** in that banner moves the estimate to the latest catalog.
+  Nothing else in the estimate changes; Save JSON afterwards to keep it. Tell
+  stakeholders when you do this: the total moved because of prices, not scope.
+- A price id that only a newer catalog has (a product added after the estimate was
+  saved) is taken from the latest catalog, so an old estimate can use a newer feature
+  without being repriced and no price lookup can come up empty.
+- An estimate that names a catalog this build does not carry (hand-written, or saved
+  by a newer build) is priced on the latest, with a notice naming the unknown version
+  and a button that accepts the latest.
+- The Excel export states the catalog the numbers were priced on (Inputs sheet).
+- Price customizations made in Settings apply on top of whichever catalog the estimate
+  is on, entry by entry: see [customize.md](customize.md).
+
+One caveat about history: `pricing.v2026-08.json` was amended in place twice before
+this rule existed (Operations – Device $75 → $85, pipelines repriced per agent, the
+Commerce entries added). The bundled file is its final state, so an estimate saved on
+the first few days of 2026-08 opens on the corrected values.
 
 ## Ground rules for AI-assisted updates
 

@@ -3,10 +3,28 @@ import { cents, money, priceEntry } from './catalogUtil';
 import { licenseCountsAt } from './storage';
 
 /**
- * Copilot Studio credit math, mirroring the source workbook:
- *   packsRequired  = ROUNDUP(total agent credits / creditsPerPack)
- *   entitledPacks  = (Σ qualifying users × creditsPerUser) / creditsPerPack   (fractional, not floored)
- *   additional     = MAX(packsRequired − entitledPacks − ownedPacks, 0) × packPrice
+ * Whole packs needed to cover a credit shortfall. Packs are not sold in fractions,
+ * so any remainder buys a full pack. The quotient is rounded to nine decimals first:
+ * without that, fractional inputs (0.1 owned packs, a fractional per-user grant) can
+ * leave an exact multiple at 2.0000000000000004 and bill a pack nobody needs.
+ */
+function wholePacks(shortfallCredits: number, creditsPerPack: number): number {
+  if (shortfallCredits <= 0) return 0;
+  return Math.ceil(Number((shortfallCredits / creditsPerPack).toFixed(9)));
+}
+
+/**
+ * Copilot Studio credit math. Entitled credits and packs already owned are netted
+ * against demand in credits, and only the shortfall is rounded up to whole packs:
+ *   entitledCredits = Σ qualifying users × creditsPerUser
+ *   additionalPacks = ROUNDUP(MAX(agent credits − entitledCredits − ownedPacks × creditsPerPack, 0) / creditsPerPack)
+ *   cost            = additionalPacks × packPrice
+ *
+ * This deliberately departs from the source workbook, which rounded the gross demand
+ * up and then subtracted a fractional entitlement, billing part-packs (2.6 packs for
+ * 60,000 credits against 10,000 entitled). Packs are bought whole, so that figure
+ * was not a purchasable quantity; every other formula still mirrors the workbook.
+ * `packsRequired` and the fractional `entitledPacks` are kept for display only.
  */
 export function computeCopilot(
   estimate: Estimate,
@@ -38,9 +56,10 @@ export function computeCopilot(
 
     const packsRequired = Math.ceil(credits / creditsPerPack);
     const entitledPacks = entitledCredits / creditsPerPack;
-    const additionalPacks = Math.max(
-      packsRequired - entitledPacks - estimate.copilotPacksOwned,
-      0,
+    const ownedCredits = estimate.copilotPacksOwned * creditsPerPack;
+    const additionalPacks = wholePacks(
+      credits - entitledCredits - ownedCredits,
+      creditsPerPack,
     );
     const cost = cents(additionalPacks * packPrice.value);
     const entitledRounded = cents(entitledPacks);
@@ -65,14 +84,17 @@ export function computeCopilot(
         trace: {
           priceRefs: [packPriceId],
           formula:
-            `MAX(ROUNDUP(${credits.toLocaleString()} credits ÷ ${creditsPerPack.toLocaleString()}) = ${packsRequired}` +
-            ` − ${entitledRounded} entitled − ${estimate.copilotPacksOwned} owned, 0)` +
+            `ROUNDUP(MAX(${credits.toLocaleString()} credits − ${entitledCredits.toLocaleString()} entitled` +
+            ` − ${estimate.copilotPacksOwned} owned × ${creditsPerPack.toLocaleString()}, 0)` +
+            ` ÷ ${creditsPerPack.toLocaleString()}) = ${additionalPacks} whole ${additionalPacks === 1 ? 'pack' : 'packs'}` +
             ` × ${money(packPrice.value)} = ${money(cost)}`,
           inputs: {
             'agent credits/mo': credits,
-            'packs required': packsRequired,
+            'entitled credits/mo': entitledCredits,
+            'packs required (before entitlement)': packsRequired,
             'entitled packs': entitledRounded,
             'packs owned': estimate.copilotPacksOwned,
+            'additional packs': additionalPacks,
             ...Object.fromEntries(
               agents.map((a) => [`agent: ${a.name}`, a.creditsPerMonth]),
             ),

@@ -22,6 +22,7 @@ import {
   parseYearMonth,
   yearBuckets,
 } from '../../engine';
+import type { YearBucket } from '../../engine';
 import type { ItemCategory } from '../../engine/types';
 
 const COLORS = ['#0f6cbd', '#77b7e5', '#f2a900', '#8764b8', '#1a7f37', '#d13438', '#5b6675', '#00b7c3'];
@@ -170,7 +171,9 @@ export function Dashboard() {
             <XAxis dataKey="month" tick={{ fontSize: 11 }} interval={2} />
             <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`} />
             <Tooltip content={<CostTooltip />} />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
+            {/* itemSorter={null}: Recharts 3 sorts legend entries by label unless told
+                otherwise; keep them in stack (and colour) order, as before. */}
+            <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={null} />
             {stacked.keys.map((k, i) => (
               <Bar
                 key={k}
@@ -203,38 +206,76 @@ export function Dashboard() {
             </tr>
           </thead>
           <tbody>
+            {/* Every figure opens exactly the lines it sums: a year cell passes its
+                bucket's month range, so the drawer total equals the number clicked. */}
             {[...categories.entries()].map(([cat, arr]) => {
               const catYears = bucketTotals(arr, buckets);
+              const catLabel = CATEGORY_LABELS[cat as ItemCategory];
               return (
                 <tr key={cat}>
-                  <td>{CATEGORY_LABELS[cat as ItemCategory]}</td>
+                  <td>{catLabel}</td>
                   {catYears.map((v, i) => (
                     <td
                       key={i}
                       className="clickable"
-                      title="Click for the lines behind this figure"
+                      title={`Click for the ${catLabel} lines behind this figure (${bucketSpan(buckets[i])})`}
                       onClick={() =>
                         setExplain({
                           kind: 'category',
                           category: cat,
-                          month: undefined,
-                          title: `${CATEGORY_LABELS[cat as ItemCategory]} — all months`,
+                          fromMonth: buckets[i].from,
+                          toMonth: buckets[i].to,
+                          title: `${catLabel} — ${bucketTitle(buckets[i])}`,
                         })
                       }
                     >
                       {money(v)}
                     </td>
                   ))}
-                  <td>{money(grandTotal(arr))}</td>
+                  <td
+                    className="clickable"
+                    title={`Click for every ${catLabel} line over the ${months} months`}
+                    onClick={() =>
+                      setExplain({
+                        kind: 'category',
+                        category: cat,
+                        title: `${catLabel} — all months`,
+                      })
+                    }
+                  >
+                    {money(grandTotal(arr))}
+                  </td>
                 </tr>
               );
             })}
             <tr className="total">
               <td>Grand total</td>
               {years.map((v, i) => (
-                <td key={i}>{money(v)}</td>
+                <td
+                  key={i}
+                  className="clickable"
+                  title={`Click for every cost line behind this figure (${bucketSpan(buckets[i])})`}
+                  onClick={() =>
+                    setExplain({
+                      kind: 'total',
+                      fromMonth: buckets[i].from,
+                      toMonth: buckets[i].to,
+                      title: `All categories — ${bucketTitle(buckets[i])}`,
+                    })
+                  }
+                >
+                  {money(v)}
+                </td>
               ))}
-              <td>{money(total)}</td>
+              <td
+                className="clickable"
+                title={`Click for every cost line in the estimate (${months} months)`}
+                onClick={() =>
+                  setExplain({ kind: 'total', title: 'All categories — all months' })
+                }
+              >
+                {money(total)}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -376,6 +417,19 @@ function StoragePanel() {
       </p>
     </div>
   );
+}
+
+/** "months 13–24", or "month 36" for a one-month tail bucket. */
+function bucketSpan(b: YearBucket): string {
+  return b.from === b.to ? `month ${b.from}` : `months ${b.from}–${b.to}`;
+}
+
+/**
+ * Drawer title for a year bucket. The project months are always spelled out: a
+ * calendar-year label alone ("2026") does not say that the bucket is a partial year.
+ */
+function bucketTitle(b: YearBucket): string {
+  return `${b.label} (${bucketSpan(b)})`;
 }
 
 function avg(arr: number[]): number {

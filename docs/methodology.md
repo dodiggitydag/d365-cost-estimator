@@ -62,8 +62,14 @@ Every default is editable — see [customize.md](customize.md).
     growth) instead of its own figures. UAT mirrors by default
     (`mirrorsProdByDefault` on the environment type); any instance can opt in or out
     with `mirrorProdStorage` — there is a checkbox per environment in the UI.
-- **Copilot Studio**: agent credit demand → packs (rounded up) − entitled credits
-  (Premium/attach users × 1000) − owned packs, priced per pack.
+  An instance's own storage steps apply from their first month on; in any month before
+  the first step the instance is on its environment type's default demand, not 0 GB.
+- **Copilot Studio**: agent credit demand − entitled credits (Premium/attach users ×
+  1000) − the credits in packs already owned; the shortfall is then rounded **up to
+  whole packs** and priced per pack: `ROUNDUP(MAX(credits − entitled − owned packs ×
+  25,000, 0) ÷ 25,000) × pack price`. Packs are not sold in fractions, so entitlement
+  is netted in credits first and only what is left is rounded — 60,000 credits against
+  10,000 entitled is 2 packs, not 2.6.
 - **Commerce (e-commerce & APIs)**: monthly volume steps carry e-commerce
   transactions (a transaction = one completed cart, item count irrelevant) and
   average order value. The AOV picks the licensing band; for each e-Commerce tier

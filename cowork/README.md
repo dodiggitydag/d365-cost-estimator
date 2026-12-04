@@ -16,7 +16,8 @@ cowork/
 ├── skills/d365-cost-estimate/      the public skill
 │   ├── SKILL.md                    the interview + generation workflow
 │   └── references/
-│       ├── estimate-schema.md      the JSON contract + validation checklist
+│       ├── estimate-schema.md      the JSON contract + validation checklist (id lists generated)
+│       ├── estimate.schema.json    the same contract as a JSON Schema (generated)
 │       ├── question-mapping.md     discovery question → JSON field rules
 │       ├── template.estimate.json  minimal valid file (mirrors newEstimate())
 │       └── example.estimate.json   worked two-wave example
@@ -58,22 +59,42 @@ center / App Store instead, wrap it as a plugin package with the
 ## Keep it in sync with the app
 
 The skill's reference files duplicate facts from the app source **by design** (Cowork
-can't read this repo). When any of these change, update the matching reference and
-re-share:
+can't read this repo). The facts that are plain copies are generated; the prose around
+them is written by hand.
+
+**Generated — run `npm run gen:cowork`, never edit by hand** (`npm run gen:cowork -- --check`
+only reports; `scripts/cowork-refs.ts` is the generator):
+
+| App source | Generated into |
+| --- | --- |
+| `src/model/schemas.ts` (estimateSchema) | `references/estimate.schema.json` (whole file); required top-level keys, phase kinds and cost item categories in the id block of `references/estimate-schema.md` |
+| `src/catalog/licenses.json` (license type ids) | id block of `references/estimate-schema.md` |
+| `src/catalog/environments.json` + `rules.default.json` (env type ids, derived instance ids, standard storage) | id block of `references/estimate-schema.md` |
+| `src/catalog/commerce.json` (Scale Unit tier ids) | id block of `references/estimate-schema.md` |
+| `src/catalog/pricing.v*.json` (latest catalog version) | id block of `references/estimate-schema.md`; `meta.catalogVersion` in both `.estimate.json` files |
+
+The id block is the part of `estimate-schema.md` between `<!-- generated:ids:start -->`
+and `<!-- generated:ids:end -->`. Keep both markers; everything between them is
+overwritten.
+
+**Hand-written — update the matching reference when the source changes:**
 
 | App source | Mirrors into |
 | --- | --- |
-| `src/model/schemas.ts` (estimateSchema) | `references/estimate-schema.md`, both `.estimate.json` files |
-| `src/model/estimate.ts` (`newEstimate()`) | `references/template.estimate.json` |
-| `src/catalog/licenses.json` (license ids) | `references/question-mapping.md`, `references/estimate-schema.md` |
-| `src/catalog/commerce.json` (tier/band/CSU ids) | `references/question-mapping.md`, `references/estimate-schema.md` |
-| `src/catalog/environments.json` (env type ids) | `references/estimate-schema.md` |
-| `src/model/estimate.ts` (`seededItems()`) | `references/estimate-schema.md`, `references/template.estimate.json` |
+| `src/model/schemas.ts` (a field added or changed) | the prose and examples of `references/estimate-schema.md`, both `.estimate.json` files |
+| `src/model/estimate.ts` (`newEstimate()`, `seededItems()`) | `references/template.estimate.json`; the tenant tooling table in `references/estimate-schema.md` |
+| `src/catalog/licenses.json` (license ids) | the license table and examples in `references/question-mapping.md` |
+| `src/catalog/commerce.json` (bands, tiers) | the Commerce rules in `references/question-mapping.md` |
+| a price the prose quotes (Azure DevOps seats and agents, credits per pack) | `references/estimate-schema.md`, `references/question-mapping.md` |
 | `estimator.html` (any rebuild) | re-run `build-skill-zip.ps1` |
 
-Sanity check after schema changes: `npm test` runs `tests/cowork-refs.test.ts`, which
-parses both reference JSON files (and any overlay's `references/*.estimate.json`) through
-the real import path.
+`npm test` runs `tests/cowork-refs.test.ts`, which fails — naming the file and telling
+you to run `npm run gen:cowork` — when a generated file is out of date. It also parses
+both reference JSON files (and any overlay's `references/*.estimate.json`) through the
+real import path, checks that the template still mirrors `newEstimate()`, that every
+license id, environment type and Scale Unit tier the reference estimates use exists in
+the catalogs, and that the license table and `counts` examples in the hand-written
+references name only license ids the catalog has.
 
 ## Customize for your organization (overlays)
 

@@ -6,6 +6,7 @@ import {
   computeEstimate,
   devEnvironmentMonths,
   goLiveMonth,
+  ruleGeneratedInstanceIds,
   scheduleWarnings,
 } from '../../src/engine';
 
@@ -223,6 +224,36 @@ describe('schedule rules (default SbD timeline: Initiate 1–2, Implement 3–8,
       { id: 'p2', kind: 'prepare', name: 'Prepare', startMonth: 5, lengthMonths: 2 },
     ];
     expect(computeEstimate(est, config).warnings.length).toBeGreaterThan(0);
+  });
+
+  it('ruleGeneratedInstanceIds lists what the rules generate, ignoring saved flags', () => {
+    const est = newEstimate(config);
+    est.team.concurrentDevs = 2;
+    const ids = ruleGeneratedInstanceIds(est, config);
+    expect([...ids].sort()).toEqual(
+      ['DEMO', 'DEV01', 'DEV02', 'GOLD', 'MIG', 'PROD', 'SIT', 'SUP', 'TRAIN', 'UAT'].sort(),
+    );
+    // Types without a rule (PERF, BUILD) are never generated.
+    expect(ids.has('PERF')).toBe(false);
+    expect(ids.has('BUILD')).toBe(false);
+
+    // Neither a saved entry (with or without fromRule) nor disabling changes the answer:
+    // the set is what WOULD regenerate, which is the question Remove has to ask.
+    est.environments = [
+      { id: 'PROD', typeId: 'PROD', name: 'Production' },
+      { id: 'PERF-x1', typeId: 'PERF', name: 'Perf (added)' },
+      { id: 'DEV07', typeId: 'DEV', name: 'Stale dev', fromRule: true },
+    ];
+    est.disabledEnvIds = ['TRAIN'];
+    expect(ruleGeneratedInstanceIds(est, config)).toEqual(ids);
+
+    // It follows the inputs the rules read.
+    est.team.concurrentDevs = 3;
+    expect(ruleGeneratedInstanceIds(est, config).has('DEV03')).toBe(true);
+    est.team.concurrentDevs = 0;
+    expect([...ruleGeneratedInstanceIds(est, config)].some((id) => id.startsWith('DEV'))).toBe(false);
+    // ...and the rules themselves.
+    expect(ruleGeneratedInstanceIds(est, { ...config, rules: [] }).size).toBe(0);
   });
 
   it('user-added instances survive; rule instances regenerate with dev count', () => {

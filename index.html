@@ -12,6 +12,13 @@
   and isn't served as a JS module. The fallback in <body> below says so; it is
   cleared when React mounts, so it never shows during a real dev session.
 
+  That message is for this file only. The build inlines this file into
+  estimator.html, where "open estimator.html" would be telling people to open the
+  file they already have open, so vite.config.ts swaps everything between the two
+  boot-fallback markers for src/ui/boot-fallback.html: "the estimator could not
+  start", with their saved data to download. Keep both markers; the build fails
+  without them.
+
   To use the app, open estimator.html instead.
 -->
 <html lang="en">
@@ -36,6 +43,7 @@
           color: #24292f;
         "
       >
+        <!-- boot-fallback:start -->
         <h1 style="font-size: 1.25rem; margin: 0 0 0.5rem">Development entry point</h1>
         <p style="margin: 0 0 1rem">
           This file is the Vite entry for building the estimator. On its own it loads
@@ -59,15 +67,21 @@
           >
           to regenerate <code>estimator.html</code>.
         </p>
+        <!-- boot-fallback:end -->
       </div>
     </div>
     <script>
-      // Reveal the fallback only if the app hasn't mounted shortly after load, so
-      // it never flashes while the dev server compiles on a first request.
-      setTimeout(function () {
-        var el = document.getElementById('boot-fallback');
-        if (el) el.hidden = false;
-      }, 1500);
+      // Reveal the fallback only if the app hasn't mounted shortly after the page
+      // finished loading. Counted from `load`, not from here: this script runs
+      // before the app's module does, and in the built file that module is several
+      // megabytes of inline script, so a timer started now could fire first on a
+      // slow machine and show "could not start" over an app that was about to.
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var el = document.getElementById('boot-fallback');
+          if (el) el.hidden = false;
+        }, 1500);
+      });
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,0 +1,563 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "D365 F&SCM cost estimator: estimate file",
+  "description": "What the estimator accepts on Open JSON. Generated from estimateSchema (src/model/schemas.ts) by `npm run gen:cowork`; do not edit by hand. Keys that have a default are optional here, and unknown keys are dropped on import. Not covered by this schema: the valid license, environment type and Scale Unit tier ids (see estimate-schema.md) and the checks listed there as schema-silent.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "catalogVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "createdAt",
+        "catalogVersion"
+      ]
+    },
+    "horizonMonths": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60
+    },
+    "startYearMonth": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}$"
+    },
+    "rollouts": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "initiate",
+                    "implement",
+                    "prepare",
+                    "operate",
+                    "custom"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "startMonth": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "lengthMonths": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "startMonth",
+                "lengthMonths"
+              ]
+            }
+          },
+          "goLiveMonthOverride": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phases"
+        ]
+      }
+    },
+    "team": {
+      "type": "object",
+      "properties": {
+        "concurrentDevs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "functionalConsultants": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "solutionArchitects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hostedAgents": {
+          "default": 2,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "concurrentDevs",
+        "functionalConsultants",
+        "solutionArchitects"
+      ]
+    },
+    "licenseSteps": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fromMonth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "counts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "costMode": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "listPrices"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "lumpSum"
+                  },
+                  "monthlyTotal": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "kind",
+                  "monthlyTotal"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "fromMonth",
+          "counts"
+        ]
+      }
+    },
+    "licenseCostMode": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "listPrices"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "lumpSum"
+            },
+            "monthlyTotal": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "monthlyTotal"
+          ]
+        }
+      ]
+    },
+    "licenseStartMonth": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "copilotAgents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "creditsPerMonth": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fromMonth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "toMonth": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "creditsPerMonth",
+          "fromMonth",
+          "toMonth"
+        ]
+      }
+    },
+    "copilotPacksOwned": {
+      "type": "number",
+      "minimum": 0
+    },
+    "customerInsightsAddon": {
+      "type": "boolean"
+    },
+    "commerceSteps": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fromMonth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "transactionsPerMonth": {
+            "type": "number",
+            "minimum": 0
+          },
+          "averageOrderValue": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "fromMonth",
+          "transactionsPerMonth",
+          "averageOrderValue"
+        ]
+      }
+    },
+    "commerceScaleUnits": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fromMonth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "toMonth": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "tier",
+          "count",
+          "fromMonth",
+          "toMonth"
+        ]
+      }
+    },
+    "commerceRatingsReviews": {
+      "default": false,
+      "type": "boolean"
+    },
+    "environments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "typeId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "storageSteps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromMonth": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "gb": {
+                  "type": "object",
+                  "properties": {
+                    "fscmData": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "fscmFile": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "dvData": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "dvFile": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "dvLog": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "required": [
+                "fromMonth",
+                "gb"
+              ]
+            }
+          },
+          "fromRule": {
+            "type": "boolean"
+          },
+          "mirrorProdStorage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "typeId",
+          "name"
+        ]
+      }
+    },
+    "disabledEnvIds": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "customItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "licensing-ms",
+              "payg-ms",
+              "isv",
+              "custom"
+            ]
+          },
+          "monthlyAmount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fromMonth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "toMonth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "monthlyAmount",
+          "fromMonth",
+          "toMonth"
+        ]
+      }
+    },
+    "gridOverrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "envInstanceId": {
+            "type": "string"
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "envInstanceId",
+          "month",
+          "active"
+        ]
+      }
+    },
+    "standardItems": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "fromMonth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "toMonth": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      }
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "prodLeadMonths": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prodGrowthGBPerYear": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "fscmData": {
+              "type": "number",
+              "minimum": 0
+            },
+            "fscmFile": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dvData": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dvFile": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dvLog": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "devHoursPerMonth": {
+          "default": 130,
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "prodLeadMonths"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "meta",
+    "horizonMonths",
+    "rollouts",
+    "team",
+    "licenseSteps",
+    "licenseCostMode",
+    "copilotAgents",
+    "copilotPacksOwned",
+    "customerInsightsAddon",
+    "environments",
+    "customItems",
+    "gridOverrides",
+    "settings"
+  ]
+}

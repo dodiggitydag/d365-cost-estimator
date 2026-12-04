@@ -25,7 +25,7 @@ npm test            # everything green?
 npm run build       # produces estimator.html
 ```
 
-You need Node 20+, PowerShell 5.1 or 7, and a Microsoft 365 Copilot license with Cowork
+You need Node 22.22+ or 24.15+, PowerShell 5.1 or 7, and a Microsoft 365 Copilot license with Cowork
 enabled. A tenant admin is **not** required for anything in this guide.
 
 ## 1. Build the public skill once
@@ -210,9 +210,11 @@ Two guard-rails to respect when you change `src/`:
 - **Estimate JSON compatibility is a hard requirement.** Every file the skill or the app
   has ever produced must keep opening. New schema fields are optional or defaulted;
   `tests/compat.test.ts` enforces it with frozen fixtures.
-- If the schema or a catalog id changes, update the skill's `references/` to match (the
-  sync table in [../cowork/README.md](../cowork/README.md)); `npm test` parses the
-  reference JSONs through the real importer.
+- If the schema or a catalog id changes, run `npm run gen:cowork` to regenerate the id
+  lists and the JSON Schema in the skill's `references/`, and update the hand-written
+  prose to match (the sync table in [../cowork/README.md](../cowork/README.md)).
+  `npm test` fails while a generated reference is out of date, and parses the reference
+  JSONs through the real importer.
 
 ## 10. Contributing back
 

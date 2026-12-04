@@ -1,0 +1,108 @@
+{
+  "manufacturer-single-rollout.estimate.json": {
+    "catalogVersion": "2026-12",
+    "grandTotal": 1376710,
+    "years": [
+      { "label": "2027", "fromMonth": 1, "toMonth": 9, "total": 160730 },
+      { "label": "2028", "fromMonth": 10, "toMonth": 21, "total": 525980 },
+      { "label": "2029", "fromMonth": 22, "toMonth": 33, "total": 552000 },
+      { "label": "2030", "fromMonth": 34, "toMonth": 36, "total": 138000 }
+    ],
+    "categories": { "licensing-ms": 1266510, "payg-ms": 69700, "isv": 40500 },
+    "goLiveMonths": { "rollout-1": 11 },
+    "environments": ["PROD", "UAT", "SIT", "GOLD", "MIG", "DEMO", "SUP", "TRAIN", "DEV01", "DEV02", "DEV03"],
+    "monthTotals": { "6": 17490, "9": 30450, "24": 46000 },
+    "lines": {
+      "cals.erpFull.m6": 12600,
+      "cals.erpFull.m24": 37800,
+      "cals.activity.m24": 3750,
+      "cals.teamMember.m24": 1200,
+      "storage.data.m3": 1320,
+      "storage.data.m6": 2520,
+      "storage.data.m9": null,
+      "storage.file.m6": null,
+      "env.DEV02.env.devVm.m6": 180,
+      "env.DEV02.env.devVm.m10": null,
+      "env.PROD.env.appInsights.m24": 400,
+      "custom.ado-test-plans.m6": 260,
+      "custom.isv-tax-engine.m24": 1500
+    }
+  },
+  "phased-two-wave.estimate.json": {
+    "catalogVersion": "2026-12",
+    "grandTotal": 3397088,
+    "years": [
+      { "label": "Year 1", "fromMonth": 1, "toMonth": 12, "total": 336978 },
+      { "label": "Year 2", "fromMonth": 13, "toMonth": 24, "total": 901838 },
+      { "label": "Year 3", "fromMonth": 25, "toMonth": 36, "total": 1073496 },
+      { "label": "Year 4", "fromMonth": 37, "toMonth": 48, "total": 1084776 }
+    ],
+    "categories": { "licensing-ms": 2852060, "payg-ms": 314628, "isv": 196200, "custom": 34200 },
+    "goLiveMonths": { "rollout-1": 11, "rollout-2": 19 },
+    "environments": [
+      "PROD", "UAT", "SIT", "GOLD", "MIG", "DEMO", "SUP",
+      "DEV01", "DEV02", "DEV03", "DEV04", "DEV05", "PERF-x1"
+    ],
+    "monthTotals": { "17": 56704, "30": 89458, "48": 95618 },
+    "lines": {
+      "cals.m8": 14400,
+      "cals.m17": 41640,
+      "cals.m48": 74000,
+      "copilot.m11": null,
+      "copilot.m17": 1750,
+      "copilot.m18": 750,
+      "copilot.m48": 1500,
+      "storage.data.m16": null,
+      "storage.data.m17": 1320,
+      "storage.data.m45": null,
+      "storage.data.m46": 1360,
+      "storage.data.m48": 6160,
+      "env.PERF-x1.env.appInsights.m7": null,
+      "env.PERF-x1.env.appInsights.m9": 400,
+      "env.DEV02.env.devVm.m19": 180,
+      "env.DEV03.env.devVm.m19": null,
+      "env.GOLD.env.appInsights.m12": 400,
+      "env.GOLD.env.appInsights.m13": null,
+      "custom.fabric-capacity.m17": 5000,
+      "custom.isv-warehouse-automation.m18": null,
+      "custom.isv-warehouse-automation.m19": 3500
+    }
+  },
+  "commerce-retailer.estimate.json": {
+    "catalogVersion": "2026-12",
+    "grandTotal": 2354050,
+    "years": [
+      { "label": "Year 1", "fromMonth": 1, "toMonth": 12, "total": 459802 },
+      { "label": "Year 2", "fromMonth": 13, "toMonth": 24, "total": 1150512 },
+      { "label": "Year 3", "fromMonth": 25, "toMonth": 30, "total": 743736 }
+    ],
+    "categories": { "licensing-ms": 2218690, "payg-ms": 64560, "isv": 70800 },
+    "goLiveMonths": { "rollout-1": 10 },
+    "environments": [
+      "PROD", "UAT", "SIT", "GOLD", "MIG", "DEMO", "SUP", "TRAIN",
+      "DEV01", "DEV02", "DEV03", "DEV04"
+    ],
+    "monthTotals": { "14": 70136, "20": 104456, "28": 123956 },
+    "lines": {
+      "cals.commerce.m20": 12600,
+      "cals.erpFull.m20": 8400,
+      "cals.device.m7": null,
+      "cals.device.m12": 10200,
+      "cals.device.m20": 17000,
+      "cals.activity.m20": 13000,
+      "commerce.ecom.m9": null,
+      "commerce.ecom.m12": 4000,
+      "commerce.ecom.overage.m12": 5000,
+      "commerce.ecom.m20": 14500,
+      "commerce.ecom.overage.m20": 2000,
+      "commerce.ecom.m28": 31000,
+      "commerce.ecom.overage.m28": 5000,
+      "commerce.csu.csu-stores.m20": 17000,
+      "commerce.csu.csu-second-region.m15": null,
+      "commerce.csu.csu-second-region.m20": 12000,
+      "commerce.rnr.m20": 750,
+      "copilot.m10": null,
+      "copilot.m20": 500
+    }
+  }
+}

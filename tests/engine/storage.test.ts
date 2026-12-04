@@ -7,6 +7,7 @@ import {
   firstActiveMonth,
   growthGB,
   includedGB,
+  instanceStorageAt,
   neededGB,
 } from '../../src/engine';
 import { computeStorage } from '../../src/engine/storage';
@@ -134,6 +135,73 @@ describe('storage entitlements (workbook parity)', () => {
     const schedule = buildSchedule(est, config);
     const m20 = neededGB(est, schedule, config, 20, 'fscmData');
     expect(m20.parts['UAT / Sandbox']).toBe(61);
+  });
+
+  it('before its first storage step an instance is on the type default, not empty', () => {
+    const est = estimateWith({ erpFull: 10 });
+    // PROD's only step starts at month 20; PROD itself is active from month 8.
+    est.environments = [
+      {
+        id: 'PROD',
+        typeId: 'PROD',
+        name: 'Production',
+        fromRule: true,
+        storageSteps: [{ fromMonth: 20, gb: { fscmData: 400, fscmFile: 100 } }],
+      },
+    ];
+    const schedule = buildSchedule(est, config);
+    const prod = schedule.instances.find((i) => i.id === 'PROD')!;
+    // Months 1–19: the PROD type default (150/16/3/3), in every pool.
+    expect(instanceStorageAt(prod, config, 12, 'fscmData')).toBe(150);
+    expect(instanceStorageAt(prod, config, 19, 'fscmFile')).toBe(16);
+    expect(instanceStorageAt(prod, config, 19, 'dvData')).toBe(3);
+    // From the step on, the step wins — a pool it leaves out is 0, as before.
+    expect(instanceStorageAt(prod, config, 20, 'fscmData')).toBe(400);
+    expect(instanceStorageAt(prod, config, 36, 'fscmFile')).toBe(100);
+    expect(instanceStorageAt(prod, config, 20, 'dvData')).toBe(0);
+
+    // Month 12 is past go-live (10), so UAT mirrors PROD: both carry 150 GB. They
+    // used to drop to 0 here, hiding the demand until the step began.
+    const m12 = neededGB(est, schedule, config, 12, 'fscmData');
+    expect(m12.parts['Production']).toBe(150);
+    const uat = Object.entries(m12.parts).find(([k]) => k.startsWith('UAT'))!;
+    expect(uat[0]).toContain('mirrors Production');
+    expect(uat[1]).toBe(150);
+    const m20 = neededGB(est, schedule, config, 20, 'fscmData');
+    expect(m20.parts['Production']).toBe(400);
+
+    // Identical to an instance with no steps at all until the step starts.
+    const plain = estimateWith({ erpFull: 10 });
+    const plainSchedule = buildSchedule(plain, config);
+    for (let m = 1; m < 20; m++) {
+      expect(neededGB(est, schedule, config, m, 'fscmData').total).toBe(
+        neededGB(plain, plainSchedule, config, m, 'fscmData').total,
+      );
+    }
+  });
+
+  it('storage steps from month 1 are unaffected by the pre-step default', () => {
+    const est = estimateWith({ erpFull: 10 });
+    est.environments = [
+      {
+        id: 'PROD',
+        typeId: 'PROD',
+        name: 'Production',
+        fromRule: true,
+        storageSteps: [
+          { fromMonth: 1, gb: { fscmData: 200 } },
+          { fromMonth: 20, gb: { fscmData: 400 } },
+        ],
+      },
+    ];
+    const prod = buildSchedule(est, config).instances.find((i) => i.id === 'PROD')!;
+    expect(instanceStorageAt(prod, config, 1, 'fscmData')).toBe(200);
+    expect(instanceStorageAt(prod, config, 19, 'fscmData')).toBe(200);
+    // A step that omits a pool means 0 GB for it, not the type default.
+    expect(instanceStorageAt(prod, config, 19, 'fscmFile')).toBe(0);
+    expect(instanceStorageAt(prod, config, 20, 'fscmData')).toBe(400);
+    // An empty steps array is the same as none.
+    expect(instanceStorageAt({ ...prod, storageSteps: [] }, config, 5, 'fscmData')).toBe(150);
   });
 
   it('growth with no figures set changes nothing', () => {

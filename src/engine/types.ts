@@ -24,16 +24,24 @@ export interface PriceEntry {
   sourceUrl: string;
   /** Section/table name inside the source, so AI-assisted updates know where to look. */
   guideSection?: string;
-  /** ISO date the price was checked. */
+  /** ISO date the price was checked — always a date in the past, never an effective date. */
   asOf: string;
+  /**
+   * ISO date an announced price takes effect, when the catalog carries it ahead of
+   * time (a guide footnote such as "effective January 1, 2027"). Absent = in effect.
+   */
+  effectiveFrom?: string;
   notes?: string;
 }
 
 export interface PricingCatalog {
+  /** `YYYY-MM` of the guides it was built from; also what a saved estimate pins. */
   version: string;
   asOf: string;
   sourceUrl: string;
   entries: PriceEntry[];
+  /** What the refresh found, for the next person doing one. */
+  notes?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -337,6 +345,11 @@ export interface Estimate {
   meta: {
     name: string;
     createdAt: string;
+    /**
+     * The pricing catalog this estimate is priced on. It stays on that catalog when
+     * a newer one is bundled, until the user reprices it; a version the build does
+     * not carry falls back to the latest.
+     */
     catalogVersion: string;
   };
   horizonMonths: number; // <= 60
@@ -462,9 +475,13 @@ export interface StorageMonth {
 export interface CopilotMonth {
   month: number;
   creditsNeeded: number;
+  /** Packs the gross demand alone would take — shown for context, not billed. */
   packsRequired: number;
-  entitledPacks: number; // may be fractional (mirrors the source workbook)
+  /** Entitled credits expressed in packs; fractional, because entitlement is netted
+   *  in credits before anything is rounded. */
+  entitledPacks: number;
   packsOwned: number;
+  /** Whole packs to buy: packs are not sold in fractions. */
   additionalPacks: number;
   cost: number;
 }
@@ -496,6 +513,25 @@ export interface ScheduleWarning {
   envInstanceId?: string;
 }
 
+/**
+ * An input that is accepted by the schema but silently contributes nothing (or is
+ * ambiguous). The estimate schema cannot reject these without breaking saved files,
+ * so they are reported instead.
+ */
+export interface InputWarning {
+  kind:
+    | 'unknown-license'
+    | 'unknown-scale-unit-tier'
+    | 'inverted-window'
+    | 'past-horizon'
+    | 'duplicate-id';
+  message: string;
+  /** The input list the offending row lives in. */
+  section: 'rollouts' | 'licenses' | 'copilot' | 'commerce' | 'environments' | 'items';
+  /** Id of the offending row, for lists whose rows carry one. */
+  rowId?: string;
+}
+
 export interface EstimateResult {
   schedule: ScheduleMatrix;
   lines: CostLine[];
@@ -503,6 +539,9 @@ export interface EstimateResult {
   copilot: CopilotMonth[];
   commerce: CommerceMonth[];
   goLiveMonths: { rolloutId: string; month: number }[];
-  /** Schedule problems that would otherwise fail silently. */
+  /** Schedule problems that would otherwise fail silently. Schedule-only: the
+   *  rollout rows filter this list by `rolloutId`, so other warnings live below. */
   warnings: ScheduleWarning[];
+  /** Inputs that cost nothing or collide without raising an error anywhere else. */
+  inputWarnings: InputWarning[];
 }

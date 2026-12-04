@@ -1,0 +1,22 @@
+#!/bin/sh
+# Runs before every push once `npm run hooks:install` has pointed core.hooksPath here.
+# There is no CI, so this is the gate: the push is refused unless the types, the tests
+# and the committed estimator.html all check out.
+#
+# Skip it for one push with `git push --no-verify`.
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# verify compares the estimator.html in the working tree, and a push sends commits.
+# With the file modified or staged but not committed, verify would pass on a build
+# the push does not contain.
+if ! git diff --quiet -- estimator.html || ! git diff --cached --quiet -- estimator.html; then
+  echo "pre-push: estimator.html has uncommitted changes: commit it (or discard them) before pushing." >&2
+  exit 1
+fi
+
+# Git hands the hook the list of refs on stdin; npm must not read it.
+npm run verify </dev/null || {
+  echo "pre-push: push refused (npm run verify failed)." >&2
+  exit 1
+}

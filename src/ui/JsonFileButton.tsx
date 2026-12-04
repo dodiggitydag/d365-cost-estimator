@@ -12,12 +12,19 @@ export function JsonFileButton({
   label,
   small,
   tooltip,
+  confirmMessage,
   onText,
   onError,
 }: {
   label: string;
   small?: boolean;
   tooltip?: string;
+  /**
+   * Ask this before the file picker opens; declining leaves everything untouched.
+   * For a button whose file replaces work that exists nowhere else (Open JSON).
+   * Asked first, not after a file is chosen, so a "no" costs the user nothing.
+   */
+  confirmMessage?: string;
   onText: (text: string) => void | Promise<void>;
   onError: (err: unknown) => void;
 }) {
@@ -28,7 +35,10 @@ export function JsonFileButton({
       <button
         className={small ? 'small' : undefined}
         title={tooltip}
-        onClick={() => inputRef.current?.click()}
+        onClick={() => {
+          if (confirmMessage && !confirm(confirmMessage)) return;
+          inputRef.current?.click();
+        }}
       >
         {label}
       </button>

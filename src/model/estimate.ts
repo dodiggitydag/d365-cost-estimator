@@ -6,7 +6,7 @@ import type {
   PricingCatalog,
   Rollout,
 } from '../engine/types';
-import { goLiveMonth } from '../engine/schedule';
+import { deriveInstances, goLiveMonth, ruleGeneratedInstanceIds } from '../engine/schedule';
 
 const ADO_PRICING_URL =
   'https://azure.microsoft.com/pricing/details/devops/azure-devops-services/';
@@ -107,6 +107,23 @@ export function patchById<T extends { id: string }>(
   return arr.map((x) => (x.id === id ? { ...x, ...patch } : x));
 }
 
+/**
+ * First of `make(start)`, `make(start + 1)`, … that is not already taken. Ids built
+ * from a row count repeat after a deletion (`rollout-1, rollout-3` → a second
+ * `rollout-3`), and every edit and removal is keyed by id, so the two rows would
+ * then change together.
+ */
+export function nextFreeId(
+  taken: Iterable<string>,
+  make: (n: number) => string,
+  start = 1,
+): { id: string; n: number } {
+  const used = new Set(taken);
+  let n = Math.max(1, Math.floor(start));
+  while (used.has(make(n))) n++;
+  return { id: make(n), n };
+}
+
 export function newEstimate(config: EstimatorConfig): Estimate {
   const timeline = structuredClone(timelineJson) as {
     horizonMonths: number;
@@ -200,7 +217,11 @@ export function migrateStandardItems(
   const horizon = estimate.horizonMonths;
   const firstGoLive = Math.min(...estimate.rollouts.map(goLiveMonth));
   // The retired amounts, verbatim. ado.pipelines used to be one $120 line covering
-  // three parallel jobs; it is now priced per agent, hence the × 3.
+  // three parallel jobs; it is now priced per agent, hence the × 3. A file pinned to
+  // a catalog from before that change still reads the flat price, which already is
+  // the whole line.
+  const pipelines = pricing.entries.find((e) => e.id === 'ado.pipelines');
+  const pipelineJobs = pipelines?.unit === 'agent/mo' ? 3 : 1;
   const retired: Record<string, { id: string; name: string; amount: number; to: number }> = {
     azdoBasic: {
       id: 'ado-basic',
@@ -217,7 +238,7 @@ export function migrateStandardItems(
     azdoPipelines: {
       id: 'ado-agents',
       name: 'Microsoft-hosted Azure DevOps agents',
-      amount: 3 * priceOrZero(pricing, 'ado.pipelines'),
+      amount: pipelineJobs * (pipelines?.value ?? 0),
       to: horizon,
     },
     azdoArtifacts: {
@@ -255,14 +276,24 @@ export function migrateStandardItems(
   return { ...rest, customItems: [...estimate.customItems, ...converted] };
 }
 
-/** Append a rollout cloned from the SbD template, starting after the last one. */
+/**
+ * Append a rollout cloned from the SbD template, starting the month after the latest
+ * go-live anchor (Prepare, else the last phase) of any existing rollout, or at month 1
+ * when no rollout has a phase left — the UI allows deleting every phase. Operate
+ * phases are deliberately not the anchor: they run to the horizon, and a wave that
+ * started after one would begin past the end of the estimate.
+ */
 export function addRollout(estimate: Estimate): Estimate {
-  const last = estimate.rollouts[estimate.rollouts.length - 1];
-  const lastPrepare =
-    last.phases.find((p) => p.kind === 'prepare') ?? last.phases[last.phases.length - 1];
-  const start = lastPrepare.startMonth + lastPrepare.lengthMonths;
-  const n = estimate.rollouts.length + 1;
-  const id = `rollout-${n}`;
+  const anchorEnds = estimate.rollouts.flatMap((r) => {
+    const anchor = r.phases.find((p) => p.kind === 'prepare') ?? r.phases[r.phases.length - 1];
+    return anchor ? [anchor.startMonth + anchor.lengthMonths] : [];
+  });
+  const start = anchorEnds.length > 0 ? Math.max(...anchorEnds) : 1;
+  const { id, n } = nextFreeId(
+    estimate.rollouts.map((r) => r.id),
+    (k) => `rollout-${k}`,
+    estimate.rollouts.length + 1,
+  );
   const rollout: Rollout = {
     id,
     name: `Rollout ${n}`,
@@ -273,4 +304,80 @@ export function addRollout(estimate: Estimate): Estimate {
     ],
   };
   return { ...estimate, rollouts: [...estimate.rollouts, rollout] };
+}
+
+/** Append a blank custom phase under an id no other phase of the rollout uses. */
+export function addPhase(rollout: Rollout): Rollout {
+  const { id } = nextFreeId(
+    rollout.phases.map((p) => p.id),
+    (k) => `${rollout.id}-p${k}`,
+    rollout.phases.length + 1,
+  );
+  return {
+    ...rollout,
+    phases: [
+      ...rollout.phases,
+      { id, kind: 'custom', name: 'New phase', startMonth: 1, lengthMonths: 1 },
+    ],
+  };
+}
+
+/**
+ * Add a user-defined instance of an environment type. Numbering continues from the
+ * instances of that type already in the plan ("Developer 5 (added)" after four rule
+ * DEVs), skipping any id in use: a saved entry, a rule-generated id, or a disabled
+ * id — the last would be filtered straight back out and the add would do nothing.
+ */
+export function addEnvInstance(
+  estimate: Estimate,
+  config: EstimatorConfig,
+  typeId: string,
+): Estimate {
+  const envType = config.environments.find((t) => t.id === typeId);
+  if (!envType) return estimate;
+  const ofType = deriveInstances(estimate, config).filter((i) => i.typeId === typeId);
+  const { id, n } = nextFreeId(
+    [
+      ...estimate.environments.map((e) => e.id),
+      ...ruleGeneratedInstanceIds(estimate, config),
+      ...estimate.disabledEnvIds,
+    ],
+    (k) => `${typeId}-x${k}`,
+    ofType.length + 1,
+  );
+  return {
+    ...estimate,
+    environments: [
+      ...estimate.environments,
+      { id, typeId, name: `${envType.label} ${n} (added)` },
+    ],
+  };
+}
+
+/**
+ * Take an instance out of the plan. An id the rules generate would simply come back
+ * if its entry were deleted, so it is disabled instead (keeping its entry, and with
+ * it the storage and name edits, for a later restore); anything else is deleted
+ * outright. Which case applies is read from the rules, not from the stored
+ * `fromRule` flag: generated and hand-written files often save PROD or DEV01
+ * without the flag, and trusting it made Remove delete the entry, lose its
+ * customizations and leave the regenerated row on screen.
+ */
+export function removeEnvInstance(
+  estimate: Estimate,
+  config: EstimatorConfig,
+  instanceId: string,
+): Estimate {
+  const regenerates = ruleGeneratedInstanceIds(estimate, config).has(instanceId);
+  return {
+    ...estimate,
+    disabledEnvIds:
+      regenerates && !estimate.disabledEnvIds.includes(instanceId)
+        ? [...estimate.disabledEnvIds, instanceId]
+        : estimate.disabledEnvIds,
+    environments: regenerates
+      ? estimate.environments
+      : estimate.environments.filter((x) => x.id !== instanceId),
+    gridOverrides: estimate.gridOverrides.filter((o) => o.envInstanceId !== instanceId),
+  };
 }

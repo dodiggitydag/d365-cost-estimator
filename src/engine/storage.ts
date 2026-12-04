@@ -68,16 +68,19 @@ export function includedGB(
 }
 
 /** Storage demand of one environment instance in a month, per pool.
- *  User-set steps win; otherwise the environment type's default. */
+ *  User-set steps win from their first month on; otherwise the environment type's
+ *  default. */
 export function instanceStorageAt(
   inst: EnvInstance,
   config: EstimatorConfig,
   month: number,
   pool: StoragePool,
 ): number {
-  if (inst.storageSteps && inst.storageSteps.length > 0) {
-    return stepAt(inst.storageSteps, month)?.gb[pool] ?? 0;
-  }
+  // Months before the first step fall through to the type default: a step that
+  // starts at month 20 says the demand changes then, not that the environment (and
+  // every sandbox mirroring it) holds no data until then.
+  const step = inst.storageSteps ? stepAt(inst.storageSteps, month) : undefined;
+  if (step) return step.gb[pool] ?? 0;
   const envType = config.environments.find((e) => e.id === inst.typeId);
   return envType?.defaultStorageGB[pool] ?? 0;
 }

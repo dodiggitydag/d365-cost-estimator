@@ -1,0 +1,145 @@
+<!--
+  Production contents of #boot-fallback. vite.config.ts puts this in place of the
+  dev-only message in index.html when it builds estimator.html.
+
+  It shows when the app bundle did not start at all, so nothing here may depend on
+  the bundle: inline styles, plain script, and the storage keys written out by hand.
+  tests/ui/boot-fallback.test.ts checks those keys against STORAGE_KEYS in
+  src/model/persistence.ts. It mirrors src/ui/RecoveryScreen.tsx, which covers the
+  case where the bundle runs but the app cannot render.
+-->
+<h1 style="font-size: 1.25rem; margin: 0 0 0.5rem">The estimator could not start</h1>
+<p style="margin: 0 0 1rem">
+  Something stopped this page from loading. Nothing has been deleted: your estimate and
+  your customizations are still saved in this browser, and you can download them below
+  before trying anything else.
+</p>
+<p id="boot-error" style="margin: 0 0 1rem; font: 12px/1.5 Consolas, monospace; color: #6b1a1e" hidden></p>
+<p style="margin: 0 0 0.5rem"><strong>1. Keep a copy of your work</strong></p>
+<p id="boot-downloads" style="margin: 0 0 1rem">
+  <span id="boot-none">Nothing is saved in this browser.</span>
+</p>
+<p style="margin: 0 0 0.5rem"><strong>2. Get going again</strong></p>
+<p style="margin: 0 0 1rem">
+  <button
+    id="boot-reload"
+    type="button"
+    title="Load the estimator again without changing anything"
+    style="margin: 0 0.5rem 0.5rem 0; padding: 4px 10px; font: inherit; cursor: pointer"
+  >
+    Reload
+  </button>
+  <button
+    id="boot-discard-customizations"
+    type="button"
+    title="Delete the customizations in use (Settings), keep the estimate, and load the estimator again on the bundled defaults"
+    style="margin: 0 0.5rem 0.5rem 0; padding: 4px 10px; font: inherit; cursor: pointer; color: #a4262c"
+  >
+    Discard customizations and reload
+  </button>
+  <button
+    id="boot-new-estimate"
+    type="button"
+    title="Delete the autosaved estimate, keep your customizations, and load the estimator again with a blank estimate"
+    style="margin: 0 0.5rem 0.5rem 0; padding: 4px 10px; font: inherit; cursor: pointer; color: #a4262c"
+  >
+    Start a new estimate and reload
+  </button>
+</p>
+<p style="margin: 0">
+  A reload is worth trying first. If the problem comes back, it is most often caused by
+  customizations: discard those before giving up the estimate. If neither helps, the
+  file itself may be incomplete, so download a fresh copy of it. Your saved data stays
+  in this browser either way.
+</p>
+<script>
+  (function () {
+    var ESTIMATE = 'd365-estimator.estimate';
+    var OVERRIDES = 'd365-estimator.config-overrides';
+    var ITEMS = [
+      { key: ESTIMATE, label: 'Download my estimate', file: 'autosaved.estimate.json' },
+      {
+        key: 'd365-estimator.estimate.rejected',
+        label: 'Download the estimate that could not be opened',
+        file: 'not-opened.estimate.json',
+      },
+      { key: OVERRIDES, label: 'Download my customizations', file: 'config-overrides.json' },
+      {
+        key: 'd365-estimator.config-overrides.quarantined',
+        label: 'Download the customizations that could not be used',
+        file: 'config-overrides not-applied.json',
+      },
+    ];
+
+    function byId(id) {
+      return document.getElementById(id);
+    }
+    function read(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+    function remove(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (e) {
+        /* nothing to remove if storage is unavailable */
+      }
+    }
+    // The text goes out exactly as stored, never parsed: it may be what is broken.
+    function download(file, text) {
+      var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = file;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+
+    var downloads = byId('boot-downloads');
+    ITEMS.forEach(function (item) {
+      if (read(item.key) === null) return;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.label;
+      button.title = 'Save it exactly as it is stored in this browser, as a JSON file. Nothing is changed.';
+      button.style.cssText = 'margin: 0 0.5rem 0.5rem 0; padding: 4px 10px; font: inherit; cursor: pointer';
+      button.onclick = function () {
+        var text = read(item.key);
+        if (text !== null) download(item.file, text);
+      };
+      downloads.appendChild(button);
+      byId('boot-none').hidden = true;
+    });
+
+    byId('boot-reload').onclick = function () {
+      window.location.reload();
+    };
+    byId('boot-discard-customizations').onclick = function () {
+      if (!confirm('Delete your saved customizations and reload? This cannot be undone.')) return;
+      remove(OVERRIDES);
+      window.location.reload();
+    };
+    byId('boot-new-estimate').onclick = function () {
+      if (!confirm('Delete the autosaved estimate and reload? This cannot be undone.')) return;
+      remove(ESTIMATE);
+      window.location.reload();
+    };
+
+    // Registered before the app's module runs, so whatever stops it is on record
+    // by the time this block is revealed. Once the app has mounted the element is
+    // gone and this does nothing.
+    window.addEventListener('error', function (event) {
+      var el = byId('boot-error');
+      if (!el || !event || !event.message) return;
+      el.textContent = 'What the browser reported: ' + event.message;
+      el.hidden = false;
+    });
+  })();
+</script>

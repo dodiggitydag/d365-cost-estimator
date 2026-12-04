@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "name": "Example Manufacturing Co",
+    "createdAt": "2026-12-01T00:00:00.000Z",
+    "catalogVersion": "2026-12"
+  },
+  "horizonMonths": 36,
+  "startYearMonth": "2027-04",
+  "rollouts": [
+    {
+      "id": "rollout-1",
+      "name": "Single rollout",
+      "phases": [
+        {
+          "id": "r1-initiate",
+          "kind": "initiate",
+          "name": "Initiate",
+          "startMonth": 1,
+          "lengthMonths": 2
+        },
+        {
+          "id": "r1-implement",
+          "kind": "implement",
+          "name": "Implement",
+          "startMonth": 3,
+          "lengthMonths": 7
+        },
+        {
+          "id": "r1-prepare",
+          "kind": "prepare",
+          "name": "Prepare",
+          "startMonth": 10,
+          "lengthMonths": 2
+        },
+        {
+          "id": "r1-operate",
+          "kind": "operate",
+          "name": "Operate",
+          "startMonth": 12,
+          "lengthMonths": 25
+        }
+      ]
+    }
+  ],
+  "team": {
+    "concurrentDevs": 3,
+    "functionalConsultants": 4,
+    "solutionArchitects": 1,
+    "hostedAgents": 2
+  },
+  "licenseSteps": [
+    {
+      "fromMonth": 1,
+      "counts": {
+        "erpPremium": 0,
+        "erpFull": 60,
+        "commerce": 0,
+        "cePremium": 0,
+        "ceEnterprise": 0,
+        "csProfessional": 0,
+        "attach": 0,
+        "activity": 0,
+        "teamMember": 0,
+        "device": 0
+      },
+      "costMode": {
+        "kind": "listPrices"
+      }
+    },
+    {
+      "fromMonth": 9,
+      "counts": {
+        "erpPremium": 0,
+        "erpFull": 120,
+        "commerce": 0,
+        "cePremium": 0,
+        "ceEnterprise": 0,
+        "csProfessional": 0,
+        "attach": 0,
+        "activity": 40,
+        "teamMember": 60,
+        "device": 0
+      },
+      "costMode": {
+        "kind": "listPrices"
+      }
+    },
+    {
+      "fromMonth": 12,
+      "counts": {
+        "erpPremium": 0,
+        "erpFull": 180,
+        "commerce": 0,
+        "cePremium": 0,
+        "ceEnterprise": 0,
+        "csProfessional": 0,
+        "attach": 0,
+        "activity": 75,
+        "teamMember": 150,
+        "device": 0
+      },
+      "costMode": {
+        "kind": "listPrices"
+      }
+    }
+  ],
+  "licenseCostMode": {
+    "kind": "listPrices"
+  },
+  "copilotAgents": [
+    {
+      "id": "m365-copilot-cowork",
+      "name": "M365 Copilot Cowork (assume 10,000 credits/user/mo — set your usage)",
+      "creditsPerMonth": 0,
+      "fromMonth": 11,
+      "toMonth": 36
+    }
+  ],
+  "copilotPacksOwned": 0,
+  "customerInsightsAddon": false,
+  "commerceSteps": [],
+  "commerceScaleUnits": [],
+  "commerceRatingsReviews": false,
+  "environments": [],
+  "disabledEnvIds": [],
+  "customItems": [
+    {
+      "id": "ado-basic",
+      "name": "Azure DevOps Basic licenses (consulting team)",
+      "category": "payg-ms",
+      "monthlyAmount": 30,
+      "fromMonth": 1,
+      "toMonth": 36,
+      "sourceUrl": "https://azure.microsoft.com/pricing/details/devops/azure-devops-services/",
+      "notes": "5 consulting seats × $6/user/mo. First 5 users are free — assumed used by the client's own team."
+    },
+    {
+      "id": "ado-agents",
+      "name": "Microsoft-hosted Azure DevOps agents",
+      "category": "payg-ms",
+      "monthlyAmount": 80,
+      "fromMonth": 1,
+      "toMonth": 36,
+      "sourceUrl": "https://azure.microsoft.com/pricing/details/devops/azure-devops-services/",
+      "notes": "2 parallel jobs × $40/mo. One Microsoft-hosted parallel job is free for private projects — deduct it if that applies."
+    },
+    {
+      "id": "ado-artifacts",
+      "name": "Azure DevOps artifact storage",
+      "category": "payg-ms",
+      "monthlyAmount": 10,
+      "fromMonth": 1,
+      "toMonth": 36,
+      "sourceUrl": "https://azure.microsoft.com/pricing/details/devops/azure-devops-services/"
+    },
+    {
+      "id": "ado-test-plans",
+      "name": "Azure DevOps Test Plans licenses",
+      "category": "payg-ms",
+      "monthlyAmount": 260,
+      "fromMonth": 1,
+      "toMonth": 11,
+      "sourceUrl": "https://azure.microsoft.com/pricing/details/devops/azure-devops-services/",
+      "notes": "5 consulting seats × $52/user/mo, through the last go-live."
+    },
+    {
+      "id": "azure-integration",
+      "name": "Azure Integration Services (Logic Apps / Functions)",
+      "category": "payg-ms",
+      "monthlyAmount": 250,
+      "fromMonth": 3,
+      "toMonth": 36,
+      "sourceUrl": "https://azure.microsoft.com/pricing/details/logic-apps/",
+      "notes": "Logic Apps and Functions for the interfaces in scope, from the start of the build. Sized for the sample, not quoted."
+    },
+    {
+      "id": "example-fabric",
+      "name": "Fabric capacity (example — replace with your sizing)",
+      "category": "payg-ms",
+      "monthlyAmount": 0,
+      "fromMonth": 1,
+      "toMonth": 36,
+      "sourceUrl": "https://azure.microsoft.com/pricing/details/microsoft-fabric/",
+      "notes": "Reserved capacity example. Set the monthly amount for your F-SKU."
+    },
+    {
+      "id": "isv-tax-engine",
+      "name": "Tax calculation service (example ISV)",
+      "category": "isv",
+      "monthlyAmount": 1500,
+      "fromMonth": 10,
+      "toMonth": 36,
+      "notes": "Illustrative amount — replace with the vendor quote. Starts at Prepare so it is tested in UAT."
+    }
+  ],
+  "gridOverrides": [],
+  "settings": {
+    "prodLeadMonths": 2,
+    "prodGrowthGBPerYear": {
+      "fscmData": 0,
+      "fscmFile": 0,
+      "dvData": 0,
+      "dvFile": 0
+    },
+    "devHoursPerMonth": 130
+  }
+}

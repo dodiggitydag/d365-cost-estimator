@@ -56,6 +56,27 @@ body {
   color: #0b447a;
 }
 .banner.info a { color: var(--accent); font-weight: 600; }
+/* An estimate priced on something other than the newest catalog: louder than the
+   standing disclaimer, because it explains why the total differs from a fresh one. */
+.banner.pin {
+  background: #fff4e5;
+  border-bottom: 1px solid #e8c39a;
+  border-left: 4px solid var(--warn);
+  color: #5c3b00;
+}
+/* Saved work that could not be loaded, or a change that could not be applied. The
+   only banners that report a failure, so they are the only red ones. */
+.banner.problem {
+  background: #fdecea;
+  border-bottom: 1px solid #f1b5b0;
+  border-left: 4px solid #a4262c;
+  color: #6b1a1e;
+}
+.banner button { margin-left: 8px; }
+.banner-actions { margin-top: 4px; }
+.banner-actions button:first-child { margin-left: 0; }
+.banner-details summary { cursor: pointer; font-weight: 600; width: fit-content; }
+.banner-details ul { margin: 2px 0 2px; padding-left: 18px; }
 
 .app-header { position: sticky; top: 0; z-index: 6; }
 .app-header nav { display: flex; gap: 2px; }
@@ -181,6 +202,8 @@ table.report tr.total { font-weight: 700; background: #f2f4f7; }
   overflow-y: auto; padding: 16px;
 }
 .drawer h2 { margin: 0 0 4px; font-size: 16px; }
+/* The figure the user checks against the number they clicked. */
+.drawer .explain-total { font-weight: 700; }
 .explain-line { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
 .explain-line .amount { float: right; font-weight: 700; }
 .explain-line .formula { font-family: Consolas, monospace; font-size: 12px; background: #f6f7f9; padding: 5px 7px; border-radius: 4px; margin: 6px 0; white-space: pre-wrap; }
@@ -191,6 +214,15 @@ table.report tr.total { font-weight: 700; background: #f2f4f7; }
 .badge.override { background: #fdeed9; color: var(--override); }
 
 .footer { padding: 8px 16px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); background: var(--panel); }
+
+/* Shown in place of the app when it cannot render (see RecoveryScreen.tsx). */
+.recovery { max-width: 720px; margin: 48px auto; padding: 0 24px; line-height: 1.55; }
+.recovery h1 { font-size: 20px; margin: 0 0 8px; }
+.recovery h2 { font-size: 14px; margin: 20px 0 6px; }
+.recovery-error {
+  font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap;
+  background: #fdecea; border: 1px solid #f1b5b0; border-radius: 4px; padding: 8px 10px;
+}
 
 textarea.json-editor { width: 100%; min-height: 260px; font-family: Consolas, monospace; font-size: 12px; }
 .error-text { color: #a4262c; font-size: 12.5px; white-space: pre-wrap; }

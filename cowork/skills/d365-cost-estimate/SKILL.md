@@ -155,6 +155,7 @@ from this skill's folder.
 
 - **`references/question-mapping.md`** — every discovery question mapped to its JSON field, with heuristics and worked examples
 - **`references/estimate-schema.md`** — the full JSON contract: required keys, enums, valid ids, and the validation checklist
+- **`references/estimate.schema.json`** — the same contract as a JSON Schema (structure and types only), for validating the file with a tool before delivering it
 - **`references/template.estimate.json`** — minimal valid starting file (matches the tool's "New" estimate)
 - **`references/example.estimate.json`** — fully worked two-wave phased rollout with ISVs, agents, and placeholders
 - **`estimator.html`** — the estimator tool itself; give a copy to users who don't have it

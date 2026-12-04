@@ -15,8 +15,9 @@ export function CopilotPanel() {
       <summary>Copilot Studio agents</summary>
       <div className="body">
         <p className="help">
-          Each agent consumes credits monthly. Packs required are rounded up; entitled
-          credits from Premium/attach users and owned packs are netted out.
+          Each agent consumes credits monthly. Entitled credits from Premium/attach users
+          and packs already owned are netted out first; what is left is rounded up to
+          whole packs, because packs are not sold in fractions.
         </p>
         <div className="item-row muted" style={{ fontSize: 12 }}>
           <span>Agent</span>

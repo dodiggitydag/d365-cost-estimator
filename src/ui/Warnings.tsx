@@ -1,14 +1,15 @@
-import type { ScheduleWarning } from '../engine/types';
+import type { InputWarning, ScheduleWarning } from '../engine/types';
 
 /**
- * Schedule problems that produce no error and no cost — an empty environment row
- * looks identical to one the user turned off, so it has to be called out.
+ * Problems that produce no error and no cost — an empty environment row looks
+ * identical to one the user turned off, and a mistyped license id looks like a
+ * cheaper estimate, so both have to be called out.
  */
 export function Warnings({
   warnings,
   title = 'Check the schedule',
 }: {
-  warnings: ScheduleWarning[];
+  warnings: (ScheduleWarning | InputWarning)[];
   title?: string;
 }) {
   if (warnings.length === 0) return null;

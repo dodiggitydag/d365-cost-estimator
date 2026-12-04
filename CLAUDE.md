@@ -8,8 +8,9 @@ Pure data catalogs in `src/catalog/`; pure engine in `src/engine/`; React UI in 
 
 **Every `.estimate.json` a user has ever exported must open in every future version of
 the tool.** Saved estimates are the durable format (users keep them for years; the
-Cowork skill in `cowork/` generates them; browser autosave is silently discarded if it
-fails the schema — a breaking change destroys users' work without an error).
+Cowork skill in `cowork/` generates them; a browser autosave that fails the schema is
+set aside with a banner offering it as a download, but it no longer opens — a breaking
+change still strands users' work).
 
 Any change to `estimateSchema` (`src/model/schemas.ts`) must be one of:
 
@@ -31,15 +32,27 @@ for the new era.
 
 ## Other invariants
 
-- Prices live only in `src/catalog/pricing.v<YYYY-MM>.json` with per-entry
-  `sourceUrl`/`guideSection`/`asOf`. Refresh procedure: `docs/update-prices.md`
-  (needs the D365, Power Platform, AND Copilot Studio licensing guide PDFs).
+- Prices live only in `src/catalog/pricing.v<YYYY-MM>.json`, one file per published
+  catalog, with per-entry `sourceUrl`/`guideSection`/`asOf` (`asOf` is always the date
+  the price was checked; an announced future price carries `effectiveFrom`). Every
+  catalog is bundled (`src/model/catalogs.ts` globs them; the highest version is the
+  latest). Published catalogs are **append-only**: a refresh adds a file, and never
+  edits or deletes an older one, because an estimate is priced on the catalog named by
+  its `meta.catalogVersion` and the compat fixtures and `samples/` are computed on
+  their pinned catalog. Refresh procedure: `docs/update-prices.md` (needs the D365,
+  Power Platform, AND Copilot Studio licensing guide PDFs).
+- `samples/` holds example estimates that `tests/samples.test.ts` checks against
+  figures derived by hand (`tests/samples.expected.json`). If a sample's total moves,
+  find out why; do not re-snapshot the expected figures to make the suite pass.
 - Golden parity fixtures (`tests/golden/fixtures/local/`) come from a private client
   workbook — gitignored, never commit; the suite skips when absent.
 - `cowork/` is the M365 Copilot Cowork skill that generates estimate JSONs from
-  discovery answers. Its `references/` mirror `schemas.ts` and the catalogs — update
-  them (and rebuild `cowork/dist/` via `cowork/build-skill-zip.ps1`) whenever the
-  schema or catalog changes. See `cowork/README.md` for the sync table.
+  discovery answers. Its `references/` mirror `schemas.ts` and the catalogs. The JSON
+  Schema, the valid-id lists and `meta.catalogVersion` in the reference estimates are
+  generated: run `npm run gen:cowork` whenever the schema or a catalog changes
+  (`tests/cowork-refs.test.ts` fails when they are stale). The prose is still by hand.
+  Then rebuild `cowork/dist/` via `cowork/build-skill-zip.ps1`. See `cowork/README.md`
+  for the sync table.
 - The public skill is vendor-neutral. Organization-specific content (company or product
   names, house IP, extra questions) lives **only** in gitignored `cowork/overlays/<id>/`
   and is layered in at build time via `<!-- overlay:<anchor> -->` markers in `SKILL.md`.
@@ -58,3 +71,7 @@ for the new era.
 
 - `npm test` — full suite (catalog validation, engine, compat gate, golden if present)
 - `npm run build` — Vite single-file build; postbuild copies `dist/index.html` to `./estimator.html`
+- `npm run verify` — type-check, tests, and a check that the committed `estimator.html`
+  matches a fresh build of `src/` (the build date is the only difference allowed)
+- `npm run gen:cowork` — regenerate the Cowork skill's generated references
+- `npm run hooks:install` — point this clone at `scripts/hooks/` (pre-push runs `npm run verify`)
