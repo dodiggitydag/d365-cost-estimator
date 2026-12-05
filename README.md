@@ -39,7 +39,24 @@ The same intake skill ships two ways. It interviews you (or reads your discovery
 writes a `<Client>.estimate.json`, lists every assumption, and hands you `estimator.html`
 to open it in.
 
-**Claude Code plugin:**
+#### Microsoft 365 Copilot Cowork
+
+1. Clone this repo and build the skill zip (Windows PowerShell; no `npm install` needed):
+
+   ```powershell
+   .\cowork\build-skill-zip.ps1 -Public
+   ```
+
+   It writes `cowork\dist\d365-cost-estimate.zip`, which bundles the skill and `estimator.html`.
+2. In Cowork: **Customize** → **Skills** → **Add ▾** → **Upload skill** → pick the zip.
+3. To give it to your team: open the skill → **Share** → **Specific users in your organization**.
+
+To update it, delete the old skill in Cowork before you upload the new zip. Cowork
+treats a same-named upload as a new skill (`d365-cost-estimate-1`).
+
+For more details check out [cowork/README.md](cowork/README.md).
+
+#### Claude Code
 
 ```
 /plugin install d365-cost-estimate --marketplace dodiggitydag/d365-cost-estimator
@@ -51,9 +68,6 @@ That one step needs Claude Code 2.1.275 or later. On older versions, run
 "create a D365 estimate". Third-party marketplaces don't auto-update by default. Run
 `claude plugin update d365-cost-estimate` (or turn on auto-update in `/plugin` →
 Marketplaces) to pick up new versions.
-
-**Microsoft 365 Copilot Cowork skill:** build the zip and upload it, as described in
-[cowork/README.md](cowork/README.md).
 
 ## What it does
 
