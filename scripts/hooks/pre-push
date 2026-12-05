@@ -15,8 +15,20 @@ if ! git diff --quiet -- estimator.html || ! git diff --cached --quiet -- estima
   exit 1
 fi
 
-# Git hands the hook the list of refs on stdin; npm must not read it.
+# Git hands the hook the list of refs on stdin. Keep it for the channel check; npm
+# must not read it.
+refs=$(cat)
+
 npm run verify </dev/null || {
   echo "pre-push: push refused (npm run verify failed)." >&2
+  exit 1
+}
+
+# The skill and estimator.html also ship as the Claude Code plugin and the Cowork zip:
+# refuse a push that changes either without bumping the plugin version, and remind
+# about the hand re-upload to Cowork (scripts/check-channels.mjs).
+printf '%s
+' "$refs" | node scripts/check-channels.mjs || {
+  echo "pre-push: push refused (distribution-channel check failed)." >&2
   exit 1
 }

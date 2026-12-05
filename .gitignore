@@ -10,6 +10,10 @@ cowork/dist/
 # Organization-specific skill overlays (build-skill-zip.ps1 -Overlay <id>). Private by
 # definition — the public build fails if a term from their forbidden-terms.txt leaks in.
 cowork/overlays/
+# claude plugin eval output (reports, transcripts); the cases in evals/ are tracked.
+evals/results/
 .DS_Store
-# Local Claude Code tooling (launch config, etc.) — personal, not part of the app.
-.claude/
+# Local Claude Code tooling (launch config, etc.) is personal, not part of the app.
+# The one exception is the shared settings.json, which wires the channel-reminder hook.
+.claude/*
+!.claude/settings.json

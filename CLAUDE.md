@@ -67,6 +67,49 @@ for the new era.
   this wherever an overlay's `forbidden-terms.txt` exists (it skips elsewhere), and
   `build-skill-zip.ps1` refuses to produce a public zip that contains one of those terms.
 
+## Distribution channels: every estimator change must consider all three
+
+The estimator reaches users three ways, and the last two carry the **same** skill folder
+(`cowork/skills/d365-cost-estimate/`):
+
+| Channel | What ships | How users get a change |
+| --- | --- | --- |
+| `estimator.html` | the app | `npm run build` + commit |
+| Copilot Cowork skill | `cowork/dist/*.zip` from `cowork/build-skill-zip.ps1` (skill + estimator.html, plus overlays) | **by hand**: rebuild, delete the old skill in Cowork, upload, Re-share |
+| Claude Code plugin | `.claude-plugin/` with the repo root as the plugin root (skill + root `estimator.html`) | only when `version` in `.claude-plugin/plugin.json` changes |
+
+When you change anything in `src/`, before you call the work done:
+
+1. Does the change alter what a seller is asked or how an answer maps to the JSON? If so,
+   update the skill (`npm run gen:cowork` for the generated parts, the sync table in
+   `cowork/README.md` for the prose).
+2. Did the skill folder or `estimator.html` change? Then bump `version` in
+   `.claude-plugin/plugin.json` **and** `metadata.version` in `SKILL.md` to the same value
+   (`tests/plugin.test.ts` checks they match). Use semver: patch for estimator-only
+   rebuilds, minor for skill changes, major for a skill change that breaks old overlays
+   (a removed or renamed anchor).
+3. Tell the user that the Cowork zip needs rebuilding and re-uploading. Nothing automates it.
+
+Never put the version in the marketplace entry, because `plugin.json` is the only copy.
+The SKILL.md text stays valid for both hosts: Cowork finds `estimator.html` in the skill
+folder, the plugin at `${CLAUDE_PLUGIN_ROOT}/estimator.html`.
+
+The skill has two jobs: build a new estimate from discovery, and reprice an existing one
+to the latest catalog (it changes only `meta.catalogVersion` and reports the price changes
+from the generated `references/catalog-changes.md`). `tests/skill-reprice.test.ts` proves
+that recipe matches the estimator's Reprice button on every older saved estimate. The LLM
+eval in `evals/` runs the skill itself: `claude plugin eval . --allow-tools Write` (about
+$0.30 a run, three runs by default; add `--no-publish` to keep the report local). A price
+refresh that adds a catalog must update the catalog version the eval graders expect, and
+the test fails until it does.
+
+Three things enforce this: the PostToolUse hook in `.claude/settings.json`
+(`scripts/claude-hooks/channel-reminder.mjs`), which reminds Claude after it edits
+`src/` or the skill; `scripts/check-channels.mjs`, which the pre-push hook runs to refuse a
+push that changes the skill or `estimator.html` without a plugin version bump; and
+`tests/plugin.test.ts`. Validate the manifests with `claude plugin validate .`. One warning
+is expected and fine: this file sits at the plugin root.
+
 ## Commands
 
 - `npm test` — full suite (catalog validation, engine, compat gate, golden if present)
@@ -74,4 +117,6 @@ for the new era.
 - `npm run verify` — type-check, tests, and a check that the committed `estimator.html`
   matches a fresh build of `src/` (the build date is the only difference allowed)
 - `npm run gen:cowork` — regenerate the Cowork skill's generated references
-- `npm run hooks:install` — point this clone at `scripts/hooks/` (pre-push runs `npm run verify`)
+- `npm run hooks:install`: point this clone at `scripts/hooks/` (pre-push runs `npm run verify`, then `scripts/check-channels.mjs`)
+- `claude plugin validate .`: check the plugin and marketplace manifests
+- `claude plugin eval . --allow-tools Write`: run the skill's LLM eval cases in `evals/` (costs tokens)

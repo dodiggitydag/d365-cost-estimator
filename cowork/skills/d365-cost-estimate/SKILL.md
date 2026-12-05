@@ -8,11 +8,13 @@ description: |
   ISVs, and other monthly items. Use when user asks to "create a D365 estimate",
   "fill out the cost estimator", "build the estimate JSON", "estimate cloud costs
   for a D365 deal", "F&SCM cost estimate", or shares discovery notes for a
-  Dynamics 365 Finance / Supply Chain opportunity.
+  Dynamics 365 Finance / Supply Chain opportunity. Also reprices an existing
+  .estimate.json to the latest price catalog: "reprice this estimate", "update
+  this estimate to current prices", "is this estimate on the latest prices".
 license: MIT
 metadata:
   author: Dag Calafell
-  version: "1.0"
+  version: "1.2.0"
 ---
 
 # D365 F&SCM Cloud Cost Estimate Intake
@@ -29,9 +31,15 @@ services effort.
 
 The output is `<Client>.estimate.json`. The seller opens `estimator.html` in a browser
 and clicks **Open JSON** to load it. A copy of `estimator.html` is bundled with this
-skill — offer it to the user if they don't already have the tool.
+skill — offer it to the user if they don't already have the tool. It sits in this
+skill's folder; when the skill is installed as a Claude Code plugin it is at the plugin
+root instead: `${CLAUDE_PLUGIN_ROOT}/estimator.html`.
 
 <!-- overlay:intro -->
+
+**Two jobs.** If the user hands you an existing `.estimate.json` and wants it on current
+prices (or asks whether it is), follow **Reprice an existing estimate** below and skip
+the interview. Otherwise run the Workflow.
 
 ## Workflow
 
@@ -123,7 +131,7 @@ List every $0 placeholder row and every derived or assumed number. These are the
 follow-ups the seller must price before the estimate is final.
 
 If the user doesn't have the estimator tool, give them the bundled `estimator.html`
-from this skill's folder.
+(this skill's folder, or the plugin root when installed as a Claude Code plugin).
 
 ### Step 5 — Tell the user how to import
 
@@ -132,6 +140,49 @@ from this skill's folder.
 > The dashboard, schedule grid, and monthly costs fill in immediately.
 > Note: importing replaces whatever estimate was previously open, and the tool
 > autosaves your work in the browser. Use **Save JSON** to export changes back to a file.
+
+## Reprice an existing estimate
+
+Every estimate names the price catalog it was priced on in `meta.catalogVersion`, and the
+estimator keeps pricing it on that catalog until someone reprices it, so a saved total
+never moves silently. Repricing means pointing that one field at the latest catalog.
+
+1. **Read the file.** If it is not JSON, or has no `schemaVersion` or `meta`, it is not
+   an estimate: say so and stop. Do not try to repair it.
+2. **Compare catalogs.** Read `references/catalog-changes.md`. It names the latest
+   catalog and, for every older one, the list prices that differ from the latest.
+   - `meta.catalogVersion` equals the latest: tell the user the estimate is already on the
+     latest prices and change nothing.
+   - It is one of the older catalogs listed: continue.
+   - It is not listed (hand-written, or saved by a newer build): tell the user the
+     estimator already prices it on the latest catalog it has, and that repricing would
+     only record that. Change it only if they ask.
+3. **Change exactly one field.** Set `meta.catalogVersion` to the latest version. Change
+   nothing else: no counts, no `costMode`, no ids, no `customItems`, no dates, no key
+   order. Save it as a new file, `<original name>.repriced.estimate.json` unless the user
+   names one, and keep the original. The original is what shows the before and after (step 5).
+4. **Tell the user what moved.** State the catalog it was on and the one it is on now,
+   then give the rows of that version's table from `catalog-changes.md`, marking which
+   ones apply to this estimate:
+   - `license.<id>` applies when a `licenseSteps` entry counts that license (`counts.<id>`
+     above 0) and that step is priced on list prices. A step whose `costMode` (or, when
+     absent, the top-level `licenseCostMode`) is `lumpSum` is a negotiated total. Say
+     plainly that repricing does not change it.
+   - `copilotstudio.pack` applies when `copilotAgents` has an entry with credits above 0.
+   - `ado.*` prices are **not** repriced. The Azure DevOps lines are `customItems` rows
+     (`ado-basic`, `ado-agents`, and the other `ado-*` rows) whose `monthlyAmount` was fixed
+     when the estimate was created. Neither this skill nor the estimator's Reprice button
+     changes them. If an `ado.*` price moved, say which row would change and by how much
+     per month, and let the user decide whether to edit it.
+   - Storage prices apply when there is overage. Say "may apply" unless the file makes it
+     clear.
+   If no row applies, say the total will not change.
+5. **Do not invent the new total.** Only the estimator computes it. Tell the user:
+   > Open the **original** file in `estimator.html` (**Open JSON**). A banner shows the
+   > total on its own catalog and on the latest, the difference, and every price that
+   > differs. **Reprice to <latest>** applies it, or open the `.repriced` copy directly.
+   If you can run code and have the estimator's engine, you may compute the totals. Never
+   estimate them by hand.
 
 ## Rules
 

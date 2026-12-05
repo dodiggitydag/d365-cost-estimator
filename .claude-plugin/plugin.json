@@ -1,0 +1,12 @@
+{
+  "name": "d365-cost-estimate",
+  "displayName": "D365 F&SCM Cost Estimate",
+  "version": "1.2.0",
+  "description": "Interviews a seller through D365 Finance & Supply Chain discovery questions and writes a .estimate.json that opens in the bundled D365 cloud cost estimator (estimator.html).",
+  "author": { "name": "Dag Calafell", "url": "https://github.com/dodiggitydag" },
+  "homepage": "https://github.com/dodiggitydag/d365-cost-estimator",
+  "repository": "https://github.com/dodiggitydag/d365-cost-estimator",
+  "license": "MIT",
+  "keywords": ["dynamics-365", "d365", "finance", "supply-chain", "licensing", "cost-estimate"],
+  "skills": ["./cowork/skills/"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "d365-cost-estimator",
+  "description": "Claude Code plugin for the D365 F&SCM cloud cost estimator.",
+  "owner": { "name": "Dag Calafell", "url": "https://github.com/dodiggitydag" },
+  "plugins": [
+    {
+      "name": "d365-cost-estimate",
+      "source": "./",
+      "description": "Interviews a seller through D365 Finance & Supply Chain discovery questions and writes a .estimate.json that opens in the bundled D365 cloud cost estimator."
+    }
+  ]
+}

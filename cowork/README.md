@@ -7,6 +7,11 @@ estimator (`estimator.html` → **Open JSON**). Skills use the
 — the same `SKILL.md` format as Claude Code, so the skill also works there
 (copy `skills/d365-cost-estimate` into any `.claude/skills/`).
 
+This same folder is also the skill in the repo's **Claude Code plugin**
+(`../.claude-plugin/`, installed with `/plugin marketplace add dodiggitydag/d365-cost-estimator`).
+Any edit here ships to both, so bump `version` in `../.claude-plugin/plugin.json` and
+`metadata.version` in `SKILL.md` together. See "Distribution channels" in `../CLAUDE.md`.
+
 ## Layout
 
 ```
@@ -18,6 +23,7 @@ cowork/
 │   └── references/
 │       ├── estimate-schema.md      the JSON contract + validation checklist (id lists generated)
 │       ├── estimate.schema.json    the same contract as a JSON Schema (generated)
+│       ├── catalog-changes.md      older catalog → latest price differences (generated)
 │       ├── question-mapping.md     discovery question → JSON field rules
 │       ├── template.estimate.json  minimal valid file (mirrors newEstimate())
 │       └── example.estimate.json   worked two-wave example
@@ -72,6 +78,7 @@ only reports; `scripts/cowork-refs.ts` is the generator):
 | `src/catalog/environments.json` + `rules.default.json` (env type ids, derived instance ids, standard storage) | id block of `references/estimate-schema.md` |
 | `src/catalog/commerce.json` (Scale Unit tier ids) | id block of `references/estimate-schema.md` |
 | `src/catalog/pricing.v*.json` (latest catalog version) | id block of `references/estimate-schema.md`; `meta.catalogVersion` in both `.estimate.json` files |
+| `src/catalog/pricing.v*.json` (every bundled catalog) | `references/catalog-changes.md` (whole file): the price differences between each older catalog and the latest, which the skill reports when it reprices an old estimate |
 
 The id block is the part of `estimate-schema.md` between `<!-- generated:ids:start -->`
 and `<!-- generated:ids:end -->`. Keep both markers; everything between them is

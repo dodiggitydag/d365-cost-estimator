@@ -33,6 +33,28 @@ amounts in them are made up; the Microsoft list prices are the catalog's. Each s
 priced on the catalog it was written with, so once a newer catalog is bundled it opens
 with the **Reprice** banner described below.
 
+### Let an AI assistant build the estimate
+
+The same intake skill ships two ways. It interviews you (or reads your discovery notes),
+writes a `<Client>.estimate.json`, lists every assumption, and hands you `estimator.html`
+to open it in.
+
+**Claude Code plugin:**
+
+```
+/plugin install d365-cost-estimate --marketplace dodiggitydag/d365-cost-estimator
+```
+
+That one step needs Claude Code 2.1.275 or later. On older versions, run
+`/plugin marketplace add dodiggitydag/d365-cost-estimator` first and then
+`/plugin install d365-cost-estimate@d365-cost-estimator`. Then ask Claude to
+"create a D365 estimate". Third-party marketplaces don't auto-update by default. Run
+`claude plugin update d365-cost-estimate` (or turn on auto-update in `/plugin` →
+Marketplaces) to pick up new versions.
+
+**Microsoft 365 Copilot Cowork skill:** build the zip and upload it, as described in
+[cowork/README.md](cowork/README.md).
+
 ## What it does
 
 1. **Timeline** — phases follow Microsoft's Success by Design (Initiate → Implement →
@@ -109,7 +131,7 @@ npm test               # unit + parity tests
 npm run build          # typecheck + single-file build → estimator.html
 npm run verify         # typecheck + tests + "is estimator.html a build of src/?"
 npm run gen:cowork     # regenerate the Cowork skill's generated references
-npm run hooks:install  # once per clone: run verify before every git push
+npm run hooks:install  # once per clone: run verify + the channel check before every git push
 ```
 
 Stack: Vite, React 19, TypeScript (strict), Zustand, zod, Recharts, exceljs,

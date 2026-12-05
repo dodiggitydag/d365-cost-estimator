@@ -170,8 +170,14 @@ Commerce Ratings and Reviews"). Two Commerce-specific gotchas:
    Then run `npm run gen:cowork`. It sets `meta.catalogVersion` in the Cowork skill's
    reference estimates (`cowork/skills/d365-cost-estimate/references/*.estimate.json`)
    and the latest version quoted in `estimate-schema.md` to the new catalog, so
-   estimates the skill generates open on the latest prices without a reprice prompt.
-   `npm test` fails until this has been run. If a price the skill's prose quotes changed
+   estimates the skill generates open on the latest prices without a reprice prompt. It
+   also rewrites `references/catalog-changes.md`, the price differences the skill reports
+   when it reprices an old estimate. `npm test` fails until this has been run. Then
+   change the catalog version the reprice eval expects
+   (`evals/reprice-old-estimate/graders/catalog-latest.md` and `tells-user.md`, including
+   the quoted price change if it moved); `tests/skill-reprice.test.ts` fails until you do.
+   A new catalog changes what the skill ships, so bump the plugin version too (see
+   "Distribution channels" in `../CLAUDE.md`). If a price the skill's prose quotes changed
    (Azure DevOps seats and agents, credits per pack), edit that prose by hand: see the
    sync table in [../cowork/README.md](../cowork/README.md).
 
