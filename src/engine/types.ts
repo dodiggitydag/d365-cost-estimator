@@ -328,6 +328,31 @@ export interface CustomCostItem {
   notes?: string;
 }
 
+/**
+ * Where a starter item's window begins or ends: a month number (1-based), or an
+ * anchor resolved against the new estimate's timeline.
+ */
+export type StarterAnchor = number | 'projectStart' | 'goLive' | 'horizon';
+
+/**
+ * An organization's own default cost row (an ISV it always proposes, its own IP),
+ * set in Settings and copied into `customItems` when a new estimate is started.
+ * After that the row belongs to the estimate like any other; existing estimates are
+ * never changed.
+ */
+export interface StarterItem {
+  id: string;
+  name: string;
+  category: ItemCategory;
+  monthlyAmount: number;
+  /** Defaults to 'projectStart'. */
+  from?: StarterAnchor;
+  /** Defaults to 'horizon'. */
+  to?: StarterAnchor;
+  sourceUrl?: string;
+  notes?: string;
+}
+
 export interface GridOverride {
   envInstanceId: string;
   month: number;
@@ -419,6 +444,8 @@ export interface EstimatorConfig {
   environments: EnvironmentType[];
   rules: ScheduleRule[];
   commerce: CommerceCatalog;
+  /** Rows every new estimate starts with, after the built-in tooling rows. Empty by default. */
+  starterItems: StarterItem[];
 }
 
 // ---------------------------------------------------------------------------

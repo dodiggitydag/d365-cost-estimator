@@ -5,6 +5,8 @@ import type {
   EstimatorConfig,
   PricingCatalog,
   Rollout,
+  StarterAnchor,
+  StarterItem,
 } from '../engine/types';
 import { deriveInstances, goLiveMonth, ruleGeneratedInstanceIds } from '../engine/schedule';
 
@@ -96,6 +98,58 @@ function seededItems(config: EstimatorConfig, estimate: Estimate): CustomCostIte
       notes: 'Reserved capacity example. Set the monthly amount for your F-SKU.',
     },
   ];
+}
+
+/**
+ * The organization's starter items (Settings → Starter cost items) as estimate rows,
+ * merged into the built-in ones: a starter item whose id matches a built-in row
+ * replaces it in place (so an organization can ship its own Fabric sizing, say);
+ * the rest are appended in the order given. Month anchors resolve against the new
+ * estimate's timeline and are clamped to the horizon, so a starter item can never
+ * make a fresh estimate invalid.
+ */
+function withStarterItems(
+  builtIn: CustomCostItem[],
+  starters: StarterItem[],
+  estimate: Estimate,
+): CustomCostItem[] {
+  if (starters.length === 0) return builtIn;
+  const horizon = estimate.horizonMonths;
+  const firstGoLive = Math.min(...estimate.rollouts.map(goLiveMonth));
+  const month = (anchor: StarterAnchor): number => {
+    const m =
+      anchor === 'projectStart'
+        ? 1
+        : anchor === 'goLive'
+          ? firstGoLive
+          : anchor === 'horizon'
+            ? horizon
+            : anchor;
+    return Math.min(Math.max(1, Math.floor(m)), horizon);
+  };
+  const rows = new Map<string, CustomCostItem>();
+  for (const s of starters) {
+    const fromMonth = month(s.from ?? 'projectStart');
+    const toMonth = Math.max(fromMonth, month(s.to ?? 'horizon'));
+    const row: CustomCostItem = {
+      id: s.id,
+      name: s.name,
+      category: s.category,
+      monthlyAmount: s.monthlyAmount,
+      fromMonth,
+      toMonth,
+    };
+    if (s.sourceUrl) row.sourceUrl = s.sourceUrl;
+    if (s.notes) row.notes = s.notes;
+    rows.set(s.id, row);
+  }
+  const merged = builtIn.map((item) => {
+    const replacement = rows.get(item.id);
+    if (!replacement) return item;
+    rows.delete(item.id);
+    return replacement;
+  });
+  return [...merged, ...rows.values()];
 }
 
 /** Immutable single-item update for id-keyed lists — shared by the input panels. */
@@ -196,7 +250,14 @@ export function newEstimate(config: EstimatorConfig): Estimate {
       devHoursPerMonth: 130,
     },
   };
-  return { ...estimate, customItems: seededItems(config, estimate) };
+  return {
+    ...estimate,
+    customItems: withStarterItems(
+      seededItems(config, estimate),
+      config.starterItems ?? [],
+      estimate,
+    ),
+  };
 }
 
 /**

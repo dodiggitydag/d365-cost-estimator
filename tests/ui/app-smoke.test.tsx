@@ -112,9 +112,9 @@ describe('App smoke test (jsdom)', () => {
     expect(within(dashboard).getByText('Category × year')).toBeTruthy();
     expect(within(dashboard).getByText('Grand total')).toBeTruthy();
 
-    // Settings: the five catalog editors, each holding its section as JSON.
+    // Settings: the six config editors (five catalogs + starter cost items), each holding its section as JSON.
     const settings = container.querySelector('#settings') as HTMLElement;
-    expect(settings.querySelectorAll('textarea.json-editor').length).toBe(5);
+    expect(settings.querySelectorAll('textarea.json-editor').length).toBe(6);
 
     // React reports render-time problems (and deprecated API use) through console.error.
     expect(consoleError.mock.calls).toEqual([]);

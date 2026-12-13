@@ -193,6 +193,32 @@ export const commerceCatalogSchema = z
     }
   });
 
+const starterAnchorSchema = z.union([
+  z.number().int().min(1),
+  z.enum(['projectStart', 'goLive', 'horizon']),
+]);
+
+export const starterItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  category: z.enum(['licensing-ms', 'payg-ms', 'isv', 'custom']),
+  monthlyAmount: z.number().nonnegative(),
+  from: starterAnchorSchema.optional(),
+  to: starterAnchorSchema.optional(),
+  sourceUrl: z.string().optional(),
+  notes: z.string().optional(),
+});
+
+export const starterItemsSchema = z.array(starterItemSchema).superRefine((items, ctx) => {
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (seen.has(item.id)) {
+      ctx.addIssue({ code: 'custom', message: `${item.id}: starter item ids must be unique` });
+    }
+    seen.add(item.id);
+  }
+});
+
 export const configOverridesSchema = z.object({
   pricing: pricingCatalogSchema.optional(),
   licenses: licenseCatalogSchema.optional(),
@@ -200,6 +226,8 @@ export const configOverridesSchema = z.object({
   rules: z.array(scheduleRuleSchema).optional(),
   // Optional so config-overrides saved before Commerce support existed still parse.
   commerce: commerceCatalogSchema.optional(),
+  // Optional so config-overrides saved before starter items existed still parse.
+  starterItems: starterItemsSchema.optional(),
 });
 
 const licenseCostModeSchema = z.union([

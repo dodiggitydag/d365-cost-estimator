@@ -9,6 +9,7 @@ import type {
   LicenseCatalog,
   PricingCatalog,
   ScheduleRule,
+  StarterItem,
 } from '../engine/types';
 import { resolvePricing } from './catalogs';
 
@@ -41,6 +42,7 @@ export interface ConfigOverrides {
   environments?: EnvironmentType[];
   rules?: ScheduleRule[];
   commerce?: CommerceCatalog;
+  starterItems?: StarterItem[];
 }
 
 /**
@@ -60,5 +62,7 @@ export function effectiveConfig(
     rules: overrides?.rules ?? (structuredClone(rulesJson) as ScheduleRule[]),
     // Overrides saved before Commerce support existed lack this section; fall back.
     commerce: overrides?.commerce ?? (structuredClone(commerceJson) as CommerceCatalog),
+    // None are bundled: these are an organization's own rows, added in Settings.
+    starterItems: structuredClone(overrides?.starterItems ?? []),
   };
 }

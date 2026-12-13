@@ -8,7 +8,7 @@ Two ways, depending on whether you rebuild:
 ## 1. In the app (no rebuild)
 
 Open **Settings**. Each section (Prices, License types & entitlements, Environment plan,
-Scheduling rules, Commerce tiers & bands) shows the effective JSON. Edit → **Validate &
+Scheduling rules, Commerce tiers & bands, Starter cost items) shows the effective JSON. Edit → **Validate &
 apply**. Changes:
 
 - apply immediately to the current estimate,
@@ -65,8 +65,36 @@ covered in [update-prices.md](update-prices.md#what-happens-to-saved-estimates).
   boundaries, and Scale Unit sizes live in **Commerce tiers & bands**; the dollar values
   they reference stay in **Prices** (`commerce.*` entries). If Microsoft changes the
   "Number of monthly transactions per SKU" table, edit the matrices here.
-- **ISVs / Fabric / anything monthly**: use custom cost items in the Inputs section (Custom cost items panel) — those
+- **ISVs / Fabric / anything monthly, one estimate**: use custom cost items in the Inputs section (Other cost items panel) — those
   live in the estimate, not the config, so they travel with the saved estimate JSON.
+- **Rows your organization proposes on every deal** (an ISV you always include, your own
+  IP): add them under **Starter cost items**. Every *new* estimate starts with them,
+  after the built-in tooling rows; the estimate on screen and saved estimates are never
+  changed, so start a new estimate after importing. Example:
+
+  ```json
+  [
+    {
+      "id": "isv-forms",
+      "name": "Document forms ISV",
+      "category": "isv",
+      "monthlyAmount": 500,
+      "from": "goLive",
+      "to": "horizon",
+      "notes": "Placeholder. Priced per environment and per designer; confirm with the vendor."
+    }
+  ]
+  ```
+
+  `from`/`to` take a month number or an anchor: `projectStart` (month 1), `goLive` (the
+  first go-live), `horizon` (the last month); they default to `projectStart` and
+  `horizon`. An `id` that matches a built-in row (`ado-basic`, `ado-agents`,
+  `ado-artifacts`, `ado-test-plans`, `azure-integration`, `example-fabric`) replaces
+  that row, so you can ship your own Fabric sizing. Once copied into an estimate the
+  rows are ordinary cost items: editing the starter list later does not change them.
+  Share the list as a `config-overrides.json` that holds only `starterItems`; importing
+  it replaces the importer's other customized sections, so send it to people on the
+  bundled defaults or merge it into your team's full file first.
 
 ## 2. In the repo (rebuild)
 

@@ -6,7 +6,13 @@ import { downloadJson, explainError, parseOverridesJson } from '../../model/pers
 import { configOverridesSchema } from '../../model/schemas';
 import { JsonFileButton } from '../JsonFileButton';
 
-type SectionKey = 'pricing' | 'licenses' | 'environments' | 'rules' | 'commerce';
+type SectionKey =
+  | 'pricing'
+  | 'licenses'
+  | 'environments'
+  | 'rules'
+  | 'commerce'
+  | 'starterItems';
 
 const SECTIONS: { key: SectionKey; label: string; help: string }[] = [
   {
@@ -34,6 +40,11 @@ const SECTIONS: { key: SectionKey; label: string; help: string }[] = [
     label: 'Commerce tiers & bands',
     help: 'e-Commerce tier/band transaction entitlements, Scale Unit sizes, add-on price refs. Dollar values stay in Prices.',
   },
+  {
+    key: 'starterItems',
+    label: 'Starter cost items',
+    help: 'Your organization\'s own rows (ISVs you always propose, your own IP) that every NEW estimate starts with, after the built-in tooling rows. Each row: id, name, category (licensing-ms, payg-ms, isv, custom), monthlyAmount, and optional from/to (a month number, or "projectStart", "goLive", "horizon"), sourceUrl, notes. An id that matches a built-in row (ado-basic, example-fabric…) replaces it. The estimate on screen is not changed: start a new estimate to pick them up.',
+  },
 ];
 
 /**
@@ -59,7 +70,7 @@ export function SettingsPanel() {
       </p>
       <div className="row">
         <button
-          title="Download all five sections as one config-overrides.json to share your team's defaults"
+          title="Download every section as one config-overrides.json to share your team's defaults"
           onClick={() => downloadJson('config-overrides.json', overrides ?? config)}
         >
           Export overrides
@@ -76,7 +87,7 @@ export function SettingsPanel() {
         />
         <button
           className="danger"
-          title="Discard every customization in all five sections and return to the bundled catalog"
+          title="Discard every customization in every section and return to the bundled catalog"
           onClick={() => {
             if (!confirm('Discard all config customizations and restore defaults?')) return;
             try {
