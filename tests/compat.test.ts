@@ -223,9 +223,9 @@ describe('estimate JSON backward compatibility', () => {
     expect(result.schedule.cells['DEV01'][19].active).toBe(false);
   });
 
-  it('the 2027-01 era fixture prices each Customer Engagement and Power Apps license', () => {
-    const { estimate, config } = open('2027-01-ce-power-apps.estimate.json');
-    expect(estimate.meta.catalogVersion).toBe('2027-01');
+  it('the 2026-12 Customer Engagement fixture prices each CE and Power Apps license', () => {
+    const { estimate, config } = open('2026-12-ce-power-apps.estimate.json');
+    expect(estimate.meta.catalogVersion).toBe('2026-12');
     const result = computeEstimate(estimate, config);
     const calsAt = (m: number) =>
       result.lines.filter((l) => l.id.startsWith('cals.') && l.month === m).reduce((a, l) => a + l.amount, 0);

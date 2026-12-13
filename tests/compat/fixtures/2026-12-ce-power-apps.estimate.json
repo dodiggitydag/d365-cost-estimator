@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "meta": {
-    "name": "Fixture 2027-01 Customer Engagement and Power Apps licenses",
+    "name": "Fixture 2026-12 Customer Engagement and Power Apps licenses",
     "createdAt": "2026-12-13T18:00:00.000Z",
-    "catalogVersion": "2027-01"
+    "catalogVersion": "2026-12"
   },
   "horizonMonths": 36,
   "startYearMonth": "2027-01",

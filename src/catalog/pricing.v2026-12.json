@@ -408,7 +408,216 @@
       "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Headless Commerce add-ons",
       "asOf": "2026-12-01",
       "notes": "Added in the September 2026 Dynamics 365 Licensing Guide (Headless Commerce reached GA); terms re-read against the December 2026 edition. PLACEHOLDER — $0 until entered from your agreement: the guide prints no price for this SKU and it is absent from the 2026-08-24 Microsoft NCE (CSP) commercial price sheet. The Microsoft Dynamics 365 Commerce pricing page (checked 2026-12-01) lists a single \"headless add on\" at $4,200 per tenant/month, paid yearly, without saying whether that is the import or the orchestration SKU, so it is not entered here. Supports capturing retail transactions from third-party clients via the Dynamics 365 Commerce APIs. Base capacity 30,000 retail transactions/month plus one Commerce Scale Unit – Cloud (usable only for Headless Commerce scenarios); overage unit 5,000 retail transactions/month. Added in the December 2026 edition: orchestration capacity may also be used to import retail transactions (each import counts as one retail transaction); it includes an annual aggregate average of up to 50 supporting API calls per counted retail transaction, and up to 20 transaction lines per imported retail transaction. Required to reach the retail transaction tables and retail order processing workflows, which Operations – Order Lines does not entitle. Capacities are stated monthly but enforced annually in aggregate. Not yet modeled by the engine — this entry documents the SKU; it is not referenced by commerce.json, so it does not appear in the UI."
+    },
+    {
+      "id": "license.salesPremium",
+      "label": "Dynamics 365 Sales Premium",
+      "value": 150,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Sales Entitlements (Sales Premium)",
+      "asOf": "2026-12-13",
+      "notes": "Includes 1,000 Copilot Credits per user/month. Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.salesEnterprise",
+      "label": "Dynamics 365 Sales Enterprise",
+      "value": 105,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Sales Entitlements (Sales Enterprise)",
+      "asOf": "2026-12-13",
+      "notes": "Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.salesProfessional",
+      "label": "Dynamics 365 Sales Professional",
+      "value": 65,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Sales Entitlements (Sales Professional)",
+      "asOf": "2026-12-13",
+      "notes": "Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.customerServicePremium",
+      "label": "Dynamics 365 Customer Service Premium",
+      "value": 195,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Customer Service Entitlements (Customer Service Premium)",
+      "asOf": "2026-12-13",
+      "notes": "Includes 1,000 Copilot Credits per user/month. Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.customerServiceEnterprise",
+      "label": "Dynamics 365 Customer Service Enterprise",
+      "value": 105,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Customer Service Entitlements (Customer Service Enterprise)",
+      "asOf": "2026-12-13",
+      "notes": "Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.customerServiceProfessional",
+      "label": "Dynamics 365 Customer Service Professional",
+      "value": 50,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Customer Service Entitlements (Customer Service Professional)",
+      "asOf": "2026-12-13",
+      "notes": "Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.contactCenter",
+      "label": "Dynamics 365 Contact Center (Digital + Voice)",
+      "value": 110,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Contact Center Entitlements (Contact Center)",
+      "asOf": "2026-12-13",
+      "notes": "Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.contactCenterDigital",
+      "label": "Dynamics 365 Contact Center Digital",
+      "value": 95,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Contact Center Entitlements (Contact Center Digital)",
+      "asOf": "2026-12-13",
+      "notes": "Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.contactCenterVoice",
+      "label": "Dynamics 365 Contact Center Voice",
+      "value": 95,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Contact Center Entitlements (Contact Center Voice)",
+      "asOf": "2026-12-13",
+      "notes": "Teams Phone extensibility is priced separately and is not included. Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.fieldService",
+      "label": "Dynamics 365 Field Service",
+      "value": 105,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Field Service Entitlements (Field Service)",
+      "asOf": "2026-12-13",
+      "notes": "Guide price only: the Field Service base SKU is not on the Aug 2026 Microsoft NCE (CSP) commercial price sheet snapshot (its attach and device SKUs are)."
+    },
+    {
+      "id": "license.fieldServiceContractor",
+      "label": "Dynamics 365 Field Service Contractor",
+      "value": 50,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Field Service Entitlements (Field Service Contractor)",
+      "asOf": "2026-12-13",
+      "notes": "Guide price only: not on the Aug 2026 Microsoft NCE (CSP) commercial price sheet snapshot. Includes no Dataverse capacity entitlement."
+    },
+    {
+      "id": "license.projectOperations",
+      "label": "Dynamics 365 Project Operations",
+      "value": 135,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Project Operations Entitlements",
+      "asOf": "2026-12-13",
+      "notes": "20-seat minimum purchase. Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.customerInsights",
+      "label": "Dynamics 365 Customer Insights (per tenant)",
+      "value": 1700,
+      "currency": "USD",
+      "unit": "mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Dynamics 365 Customer Insights Entitlements",
+      "asOf": "2026-12-13",
+      "notes": "Per tenant/month; includes 100K Unified People and 10K Interacted People. Additional capacity packs are separate SKUs with no entry here. Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.customerInsightsAttach",
+      "label": "Dynamics 365 Customer Insights attach (per tenant)",
+      "value": 1000,
+      "currency": "USD",
+      "unit": "mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Customer Insights (attach)",
+      "asOf": "2026-08-24",
+      "notes": "The guide describes the attach offer but prints no price. Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot: $1,200 monthly-term / 1.2, cross-checked against the annual-term row $12,000 / 12."
+    },
+    {
+      "id": "license.ceAttach",
+      "label": "Dynamics 365 Sales / Customer Service / Field Service attach",
+      "value": 20,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Base and Attach licensing (footnote 1)",
+      "asOf": "2026-12-13",
+      "notes": "The guide names the price only in a footnote: Customer Service Enterprise, Field Service or Sales Enterprise \"at the $20 user/month, billed annually attach price\". The Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot, lists the Sales Enterprise, Sales Professional, Customer Service Enterprise, Customer Service Professional and Field Service attach SKUs at $24 monthly-term / 1.2 and $240 annual-term / 12, all $20."
+    },
+    {
+      "id": "license.ceDevice",
+      "label": "Dynamics 365 Sales / Customer Service / Field Service Device",
+      "value": 160,
+      "currency": "USD",
+      "unit": "device/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Dynamics 365 Licensing Guide (December 2026) — Device licenses",
+      "asOf": "2026-08-24",
+      "notes": "The guide prints no device price. Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot: Sales Enterprise Device, Customer Service Enterprise Device and Field Service Device each list at $192 monthly-term / 1.2, cross-checked against the annual-term row $1,920 / 12."
+    },
+    {
+      "id": "license.powerAppsPremium",
+      "label": "Power Apps Premium",
+      "value": 20,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Power Platform Licensing Guide (December 2026) — Power Apps licensing overview (Power Apps Premium)",
+      "asOf": "2026-12-13",
+      "notes": "Agrees with the Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot (monthly-term retail price / 1.2, and the annual-term row / 12)."
+    },
+    {
+      "id": "license.powerAppsPremiumVolume",
+      "label": "Power Apps Premium (2,000+ new licenses)",
+      "value": 12,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Power Platform Licensing Guide (December 2026) — Power Apps licensing overview (Power Apps Premium)",
+      "asOf": "2026-12-13",
+      "notes": "Printed as \"or $12 per user/month with 2,000+ new per user licenses\". The Microsoft NCE (CSP) commercial price list, Aug 2026 snapshot, carries it as \"Power Apps Premium (2000 seat min)\", annual term only: $144 / 12."
+    },
+    {
+      "id": "license.powerAppsPerAppPayg",
+      "label": "Power Apps per app pay-as-you-go meter",
+      "value": 10,
+      "currency": "USD",
+      "unit": "user/mo",
+      "sourceUrl": "https://www.microsoft.com/licensing/docs/view/Licensing-Guides",
+      "guideSection": "Power Platform Licensing Guide (December 2026) — Power Apps licensing overview (Power Apps per app pay-as-you-go meter)",
+      "asOf": "2026-12-13",
+      "notes": "$10 per active user/app/month, billed through an Azure subscription; not on the NCE sheet. The per app subscription plan reached end of sale in January 2026 (guide change log) and has no entry."
     }
   ],
-  "notes": "Compared line by line against the December 2026 Dynamics 365, Power Platform, and Microsoft Copilot Studio licensing guides. No price or capacity-entitlement value printed in the September 2026 editions changed. One announced change is entered: the Copilot Studio capacity pack rises from $200 to $250 per pack/month on 2027-01-01, so copilotstudio.pack carries $250 with effectiveFrom 2027-01-01 (its asOf stays the date it was checked). Entries dated 2026-12-01 have their price printed in a December 2026 guide and were confirmed there (the two Headless Commerce placeholders were re-read for terms only). Entries still dated 2026-09-01 are prices the guides do not print (attach, Team Members, Operations Activity/Device, the Operations storage add-ons, and the e-Commerce tier, Commerce Scale Unit and Ratings and Reviews prices): they remain sourced from the Microsoft NCE (CSP) commercial price sheet, still the 2026-08-24 snapshot, and were NOT re-priced in this pass. Entries dated 2025-02-01 come from the Azure / Azure DevOps pricing pages or a customer agreement and were NOT re-checked. New in the December guides with no catalog entry: Dynamics 365 Sustainability (Essentials $4,000 and Premium $12,000 per tenant/month); the Copilot Credit Pre-Purchase Plan tiered discounts end 2027-01-01; and Business Application tools (including MCP servers) are now stated to consume Copilot Credits through usage-based billing, replacing the September wording that MCP access to Dynamics 365 data is included with Premium licences."
+  "notes": "Amended 2026-12-13, by the owner's decision, to add price ids for each Dynamics 365 Customer Engagement app (Sales, Customer Service, Contact Center, Field Service, Project Operations, Customer Insights, their attach and device licenses) and for Power Apps. Ids were added only: no entry published on 2026-12-01 changed, value or date, so an estimate saved on this catalog before the amendment totals the same. The added entries dated 2026-12-13 have their price printed in the December 2026 Dynamics 365 or Power Platform licensing guide. The added entries dated 2026-08-24 (Customer Insights attach, the Sales / Customer Service / Field Service device license) are prices the guides do not print: they come from the Estimated Retail Price column of the Microsoft NCE (CSP) commercial price sheet, 2026-08-24 snapshot. Not entered: Microsoft Relationship Sales (variable pricing), the Contact Center add-ons for Customer Service Enterprise (Customer Service Premium is that bundle), Customer Insights capacity packs, Customer Voice, Sales Insights, Human Resources, Power Automate and Power Pages. The original refresh notes follow. Compared line by line against the December 2026 Dynamics 365, Power Platform, and Microsoft Copilot Studio licensing guides. No price or capacity-entitlement value printed in the September 2026 editions changed. One announced change is entered: the Copilot Studio capacity pack rises from $200 to $250 per pack/month on 2027-01-01, so copilotstudio.pack carries $250 with effectiveFrom 2027-01-01 (its asOf stays the date it was checked). Entries dated 2026-12-01 have their price printed in a December 2026 guide and were confirmed there (the two Headless Commerce placeholders were re-read for terms only). Entries still dated 2026-09-01 are prices the guides do not print (attach, Team Members, Operations Activity/Device, the Operations storage add-ons, and the e-Commerce tier, Commerce Scale Unit and Ratings and Reviews prices): they remain sourced from the Microsoft NCE (CSP) commercial price sheet, still the 2026-08-24 snapshot, and were NOT re-priced in this pass. Entries dated 2025-02-01 come from the Azure / Azure DevOps pricing pages or a customer agreement and were NOT re-checked. New in the December guides with no catalog entry: Dynamics 365 Sustainability (Essentials $4,000 and Premium $12,000 per tenant/month); the Copilot Credit Pre-Purchase Plan tiered discounts end 2027-01-01; and Business Application tools (including MCP servers) are now stated to consume Copilot Credits through usage-based billing, replacing the September wording that MCP access to Dynamics 365 data is included with Premium licences."
 }

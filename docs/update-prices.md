@@ -99,8 +99,8 @@ pages, and the tier/add-on environment fees stay $0 until entered from an agreem
 
 ### Customer Engagement and Power Apps entries
 
-Each Customer Engagement app has its own license id and price id (added in catalog
-2027-01): Sales, Customer Service and Contact Center by edition, Field Service and its
+Each Customer Engagement app has its own license id and price id (added to catalog
+2026-12 on 2026-12-13): Sales, Customer Service and Contact Center by edition, Field Service and its
 Contractor license, Project Operations, and Customer Insights (per tenant, unit `mo`).
 Prices come from the "Entitlements" table that heads each app's section of the Dynamics
 365 Licensing Guide; Power Apps Premium, its 2,000-seat price and the per app
@@ -122,10 +122,6 @@ Licensing Guide. Three things to check on every refresh:
   that bundle), Customer Insights capacity packs, Customer Voice, Sales Insights, Human
   Resources, Power Automate and Power Pages. The Power Apps per app subscription reached
   end of sale in January 2026. Add an id for one of these when an estimate needs it.
-
-Catalog 2027-01 itself was not a guide refresh: it added these ids on the December 2026
-guides and took the next free name because a published catalog is never edited. The
-first refresh after it is therefore 2027-02 or later, even for a January 2027 guide.
 
 ### Commerce entries
 
@@ -260,6 +256,13 @@ One caveat about history: `pricing.v2026-08.json` was amended in place twice bef
 this rule existed (Operations – Device $75 → $85, pipelines repriced per agent, the
 Commerce entries added). The bundled file is its final state, so an estimate saved on
 the first few days of 2026-08 opens on the corrected values.
+
+`pricing.v2026-12.json` carries the one exception made since: on 2026-12-13 the
+Customer Engagement and Power Apps price ids were added to it in place, by the owner's
+decision, to avoid a second catalog built from the same December guides. Only ids were
+added. No entry published on 2026-12-01 changed, so no saved total moved. Adding ids
+that nothing priced before is the only in-place change that is safe, and it is still
+an exception: the rule for a refresh stands.
 
 ## Ground rules for AI-assisted updates
 

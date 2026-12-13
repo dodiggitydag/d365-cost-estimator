@@ -78,9 +78,11 @@ describe('priceFreshness', () => {
     });
   });
 
-  it('tells the truth about the 2026-12 catalog on the day it was refreshed', () => {
-    const f = priceFreshness(bundledCatalog('2026-12')!, '2026-12-01');
-    expect(f.count).toBe(37);
+  it('tells the truth about the 2026-12 catalog on the day it was last amended', () => {
+    // Refreshed 2026-12-01 with 37 prices; the 19 Customer Engagement and Power Apps
+    // ids were added on 2026-12-13, which is the day this reads it on.
+    const f = priceFreshness(bundledCatalog('2026-12')!, '2026-12-13');
+    expect(f.count).toBe(56);
     // The Azure / Azure DevOps entries nobody re-checked since February 2025.
     expect(f.stale).toHaveLength(9);
     expect(f.stale.every((e) => e.asOf === '2025-02-01')).toBe(true);
