@@ -3,7 +3,7 @@
   "meta": {
     "name": "",
     "createdAt": "2026-08-22T00:00:00.000Z",
-    "catalogVersion": "2026-12"
+    "catalogVersion": "2027-01"
   },
   "horizonMonths": 36,
   "rollouts": [
@@ -31,9 +31,6 @@
         "erpPremium": 0,
         "erpFull": 100,
         "commerce": 0,
-        "cePremium": 0,
-        "ceEnterprise": 0,
-        "csProfessional": 0,
         "attach": 0,
         "activity": 0,
         "teamMember": 0,

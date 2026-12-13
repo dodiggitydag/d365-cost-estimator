@@ -75,12 +75,26 @@ export interface LicenseType {
   accrualGB: Partial<Record<StoragePool, number>>;
   /** Copilot Studio credits granted per user per month (e.g. 1000 for Premium). */
   copilotCreditsPerUser?: number;
+  /**
+   * Heading the Licenses panel lists this type under ("Customer Engagement", ...).
+   * Groups appear in the order their first type does; a type without one is listed
+   * above the groups.
+   */
+  group?: string;
+  /**
+   * A combined row kept only so estimates that count it still open and price the
+   * same (`cePremium` stood for Sales, Customer Service and Contact Center Premium
+   * at one price). The Licenses panel shows it only where an estimate uses it.
+   */
+  legacy?: boolean;
   notes?: string;
 }
 
 /**
- * Tenant-level base entitlement. Evaluated in order; the first entry whose
- * `ifAnyOf` license types have a nonzero count wins.
+ * Tenant-level default entitlement. Every entry whose `ifAnyOf` license types have a
+ * nonzero count applies, and each pool takes the largest figure among them (the
+ * earliest entry on a tie): Microsoft grants one default per tenant, not one per
+ * product, while Operations and Dataverse capacity come from different products.
  */
 export interface TenantBaseEntitlement {
   id: string;

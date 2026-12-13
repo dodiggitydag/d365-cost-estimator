@@ -1,4 +1,11 @@
-import type { CostLine, Estimate, EstimatorConfig, LicenseCostMode, LicenseStep } from './types';
+import type {
+  CostLine,
+  Estimate,
+  EstimatorConfig,
+  LicenseCostMode,
+  LicenseStep,
+  PriceUnit,
+} from './types';
 import { cents, money, priceEntry, stepAt } from './catalogUtil';
 import { licenseCountsAt } from './storage';
 
@@ -15,6 +22,18 @@ function stepBills(step: LicenseStep): boolean {
   // Only a lump sum the step carries itself counts — an inherited estimate-level total
   // must not turn the "zero-count step at month 1, buy later" pattern into billing.
   return step.costMode?.kind === 'lumpSum' && step.costMode.monthlyTotal > 0;
+}
+
+/**
+ * What a license count is a count of, read from the unit its price is quoted in.
+ * Most licenses are per user; a device license counts devices and a per-tenant one
+ * (Customer Insights) counts tenant licenses. Anything else is priced as users, which
+ * is what every license row said before units were read.
+ */
+function countedAs(unit: PriceUnit): { noun: string; per: string } {
+  if (unit === 'device/mo') return { noun: 'devices', per: 'device/mo' };
+  if (unit === 'mo') return { noun: 'tenant licenses', per: 'tenant/mo' };
+  return { noun: 'users', per: 'user/mo' };
 }
 
 /**
@@ -73,6 +92,7 @@ export function computeLicensing(
         if (count === 0 || !lt.priceId) continue;
         const price = priceEntry(config.pricing, lt.priceId);
         const amount = cents(count * price.value);
+        const { noun, per } = countedAs(price.unit);
         lines.push({
           id: `cals.${lt.id}.m${m}`,
           label: `${lt.label} subscriptions`,
@@ -81,8 +101,8 @@ export function computeLicensing(
           amount,
           trace: {
             priceRefs: [lt.priceId],
-            formula: `${count} users × ${money(price.value)}/user/mo = ${money(amount)}`,
-            inputs: { users: count, 'list price': price.value },
+            formula: `${count} ${noun} × ${money(price.value)}/${per} = ${money(amount)}`,
+            inputs: { [noun]: count, 'list price': price.value },
           },
         });
       }

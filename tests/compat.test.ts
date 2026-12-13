@@ -5,7 +5,7 @@ import { bundledCatalog, latestCatalog } from '../src/model/catalogs';
 import { defaultConfig, effectiveConfig } from '../src/model/config';
 import { newEstimate } from '../src/model/estimate';
 import { parseEstimateJson } from '../src/model/persistence';
-import { computeEstimate, linesTotal, priceEntry, stepCostMode } from '../src/engine';
+import { computeEstimate, includedGB, linesTotal, priceEntry, stepCostMode } from '../src/engine';
 
 // BACKWARD-COMPATIBILITY GATE — every .estimate.json a user has ever exported must
 // keep opening in every future version of the tool (see CLAUDE.md).
@@ -221,6 +221,29 @@ describe('estimate JSON backward compatibility', () => {
     expect(gold).toEqual(Array.from({ length: 10 }, (_, i) => i + 3));
     // The grid override in the file switches a DEV month off.
     expect(result.schedule.cells['DEV01'][19].active).toBe(false);
+  });
+
+  it('the 2027-01 era fixture prices each Customer Engagement and Power Apps license', () => {
+    const { estimate, config } = open('2027-01-ce-power-apps.estimate.json');
+    expect(estimate.meta.catalogVersion).toBe('2027-01');
+    const result = computeEstimate(estimate, config);
+    const calsAt = (m: number) =>
+      result.lines.filter((l) => l.id.startsWith('cals.') && l.month === m).reduce((a, l) => a + l.amount, 0);
+    // Month 1 is the all-zero "buy later" step.
+    expect(calsAt(8)).toBe(0);
+    // 40×210 + 25×105 + 10×105 + 12×105 + 5×20 + 30×20 + 20×8
+    expect(calsAt(12)).toBe(14_195);
+    // 10×300 + 40×210 + 25×150 + 10×195 + 4×95 + 12×105 + 6×50 + 20×135 + 1×1,700
+    // + 5×20 + 3×160 + 30×20 + 50×10 + 20×8, and 2×150 on the combined legacy row.
+    expect(calsAt(13)).toBe(25_580);
+    // Dataverse default 45 / 60 / 4 (Sales Premium, Customer Insights) with Operations
+    // 125 from Finance Premium, plus the per-user accruals of every license counted.
+    expect(includedGB(estimate, config, 13, 'fscmData').total).toBe(525);
+    expect(includedGB(estimate, config, 13, 'dvData').total).toBe(91.5);
+    expect(includedGB(estimate, config, 13, 'dvFile').total).toBe(834);
+    expect(includedGB(estimate, config, 13, 'dvLog').total).toBe(4);
+    // 47 Premium users (10 Finance, 25 Sales, 10 Customer Service, 2 legacy) × 1,000.
+    expect(result.copilot.find((c) => c.month === 13)?.entitledPacks).toBe(47_000 / 25_000);
   });
 
   it('a current export round-trips through export → import', () => {

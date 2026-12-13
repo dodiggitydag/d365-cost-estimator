@@ -83,13 +83,49 @@ across the catalog in August 2026 confirmed fourteen entries and corrected one
 (Operations – Device was $75; the sheet shows $102 P1M and $1,020 P1Y, i.e. $85).
 
 Two gotchas: SKU titles use an en dash in "Operations – Activity"/"– Device", so match on
-a wildcard rather than a literal hyphen; and several products share one catalog entry
-(Sales Premium $150 vs Customer Service Premium $195, F&SCM attach $30 vs CE attach $20)
-— record which one the value represents in `notes`.
+a wildcard rather than a literal hyphen; and some products share one catalog entry
+because they list at one price (`license.attach` is the $30 Finance / SCM / Commerce /
+Project Operations / Human Resources attach; `license.ceAttach` is the $20 Sales /
+Customer Service / Field Service attach; `license.ceDevice` is the $160 device license
+for the same three apps). When one of them diverges, give it its own id rather than
+changing what the shared one means. The three ids `license.cePremium`,
+`license.ceEnterprise` and `license.csProfessional` are legacy combined rows that old
+estimates still count: keep carrying them forward at the Sales Premium, Sales Enterprise
+and Sales Professional prices.
 
 Azure and Azure DevOps items (`env.appInsights`, `env.devVm`, `ado.*`,
 `azure.integration`) are **not** in this sheet — they stay sourced from the Azure pricing
 pages, and the tier/add-on environment fees stay $0 until entered from an agreement.
+
+### Customer Engagement and Power Apps entries
+
+Each Customer Engagement app has its own license id and price id (added in catalog
+2027-01): Sales, Customer Service and Contact Center by edition, Field Service and its
+Contractor license, Project Operations, and Customer Insights (per tenant, unit `mo`).
+Prices come from the "Entitlements" table that heads each app's section of the Dynamics
+365 Licensing Guide; Power Apps Premium, its 2,000-seat price and the per app
+pay-as-you-go meter come from the Power Apps overview table of the Power Platform
+Licensing Guide. Three things to check on every refresh:
+
+- **Entitlements live in `licenses.json`, not here.** The per-user Dataverse accrual
+  ("Accrued/USL" rows) goes in each type's `accrualGB`, and the per-tenant defaults go in
+  `tenantBases`. Read both off "Default subscription capacity included per tenant" in
+  the Dynamics 365 guide and "Dataverse default and accrued subscription capacity
+  entitlements" in the Power Platform guide. Changing an entitlement moves the total of
+  every saved estimate that counts that license, because `licenses.json` is not
+  versioned the way prices are: say so in the commit message.
+- **Not printed in the guides**: Customer Insights attach and the Sales / Customer
+  Service / Field Service device license (NCE sheet only), and the $20 attach price,
+  which the guide states only in a footnote to "Base and Attach licensing".
+- **Deliberately not entered**: Microsoft Relationship Sales (variable pricing), the
+  Contact Center add-ons for Customer Service Enterprise (Customer Service Premium is
+  that bundle), Customer Insights capacity packs, Customer Voice, Sales Insights, Human
+  Resources, Power Automate and Power Pages. The Power Apps per app subscription reached
+  end of sale in January 2026. Add an id for one of these when an estimate needs it.
+
+Catalog 2027-01 itself was not a guide refresh: it added these ids on the December 2026
+guides and took the next free name because a published catalog is never edited. The
+first refresh after it is therefore 2027-02 or later, even for a January 2027 guide.
 
 ### Commerce entries
 

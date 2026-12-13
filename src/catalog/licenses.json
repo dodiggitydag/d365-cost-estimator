@@ -3,6 +3,7 @@
     {
       "id": "erpPremium",
       "label": "ERP Premium (Finance / SCM Premium)",
+      "group": "Finance and Operations",
       "priceId": "license.erpPremium",
       "accrualGB": {
         "fscmData": 10,
@@ -15,6 +16,7 @@
     {
       "id": "erpFull",
       "label": "ERP full user (Finance / SCM)",
+      "group": "Finance and Operations",
       "priceId": "license.erpFull",
       "accrualGB": {
         "fscmData": 5,
@@ -26,6 +28,7 @@
     {
       "id": "commerce",
       "label": "Commerce full user",
+      "group": "Finance and Operations",
       "priceId": "license.commerce",
       "accrualGB": {
         "fscmData": 5,
@@ -38,26 +41,35 @@
     {
       "id": "cePremium",
       "label": "CE Premium (Sales / Customer Service / Contact Center)",
+      "group": "Customer Engagement",
+      "legacy": true,
       "priceId": "license.cePremium",
       "accrualGB": {},
       "copilotCreditsPerUser": 1000,
-      "notes": "CE storage entitlements accrue to Dataverse per the Power Platform guide; extend accrualGB if CE is primary."
+      "notes": "Combined row from before each Customer Engagement app had its own: priced as Sales Premium and adds no storage entitlement. Kept so estimates that count it open and price the same; use the per-app rows for new work."
     },
     {
       "id": "ceEnterprise",
       "label": "CE Enterprise (Sales / Customer Service)",
+      "group": "Customer Engagement",
+      "legacy": true,
       "priceId": "license.ceEnterprise",
-      "accrualGB": {}
+      "accrualGB": {},
+      "notes": "Combined row from before each Customer Engagement app had its own: adds no storage entitlement. Kept so estimates that count it open and price the same; use the per-app rows for new work."
     },
     {
       "id": "csProfessional",
       "label": "Professional (Sales or Customer Service)",
+      "group": "Customer Engagement",
+      "legacy": true,
       "priceId": "license.csProfessional",
-      "accrualGB": {}
+      "accrualGB": {},
+      "notes": "Combined row from before each Customer Engagement app had its own: priced as Sales Professional. Kept so estimates that count it open and price the same; use the per-app rows for new work."
     },
     {
       "id": "attach",
       "label": "Attach license",
+      "group": "Finance and Operations",
       "priceId": "license.attach",
       "accrualGB": {},
       "copilotCreditsPerUser": 1000,
@@ -66,6 +78,7 @@
     {
       "id": "activity",
       "label": "Operations – Activity",
+      "group": "Finance and Operations",
       "priceId": "license.activity",
       "accrualGB": {
         "fscmData": 1,
@@ -77,6 +90,7 @@
     {
       "id": "teamMember",
       "label": "Team Members",
+      "group": "Any Dynamics 365 app",
       "priceId": "license.teamMember",
       "accrualGB": {},
       "notes": "Adds no storage entitlement."
@@ -84,6 +98,7 @@
     {
       "id": "device",
       "label": "Operations – Device",
+      "group": "Finance and Operations",
       "priceId": "license.device",
       "accrualGB": {
         "fscmData": 2,
@@ -91,6 +106,188 @@
         "dvData": 0.102,
         "dvFile": 0.819
       }
+    },
+    {
+      "id": "salesPremium",
+      "label": "Sales Premium",
+      "group": "Customer Engagement",
+      "priceId": "license.salesPremium",
+      "accrualGB": {
+        "dvData": 0.5,
+        "dvFile": 2
+      },
+      "copilotCreditsPerUser": 1000
+    },
+    {
+      "id": "salesEnterprise",
+      "label": "Sales Enterprise",
+      "group": "Customer Engagement",
+      "priceId": "license.salesEnterprise",
+      "accrualGB": {
+        "dvData": 0.25,
+        "dvFile": 2
+      }
+    },
+    {
+      "id": "salesProfessional",
+      "label": "Sales Professional",
+      "group": "Customer Engagement",
+      "priceId": "license.salesProfessional",
+      "accrualGB": {},
+      "notes": "Accrues no per-user storage. Professional and Enterprise users may not share an environment."
+    },
+    {
+      "id": "customerServicePremium",
+      "label": "Customer Service Premium",
+      "group": "Customer Engagement",
+      "priceId": "license.customerServicePremium",
+      "accrualGB": {
+        "dvData": 0.25,
+        "dvFile": 35
+      },
+      "copilotCreditsPerUser": 1000,
+      "notes": "Customer Service Enterprise plus Contact Center; the 35 GB of file capacity per user is for call recordings."
+    },
+    {
+      "id": "customerServiceEnterprise",
+      "label": "Customer Service Enterprise",
+      "group": "Customer Engagement",
+      "priceId": "license.customerServiceEnterprise",
+      "accrualGB": {
+        "dvData": 0.25,
+        "dvFile": 2
+      }
+    },
+    {
+      "id": "customerServiceProfessional",
+      "label": "Customer Service Professional",
+      "group": "Customer Engagement",
+      "priceId": "license.customerServiceProfessional",
+      "accrualGB": {},
+      "notes": "Accrues no per-user storage. Professional and Enterprise users may not share an environment."
+    },
+    {
+      "id": "contactCenter",
+      "label": "Contact Center (Digital + Voice)",
+      "group": "Customer Engagement",
+      "priceId": "license.contactCenter",
+      "accrualGB": {
+        "dvData": 0.25,
+        "dvFile": 35
+      },
+      "notes": "Standalone Contact Center for a non-Microsoft CRM. On Customer Service Enterprise, count Customer Service Premium instead."
+    },
+    {
+      "id": "contactCenterDigital",
+      "label": "Contact Center Digital",
+      "group": "Customer Engagement",
+      "priceId": "license.contactCenterDigital",
+      "accrualGB": {
+        "dvData": 0.25,
+        "dvFile": 2
+      }
+    },
+    {
+      "id": "contactCenterVoice",
+      "label": "Contact Center Voice",
+      "group": "Customer Engagement",
+      "priceId": "license.contactCenterVoice",
+      "accrualGB": {
+        "dvData": 0.25,
+        "dvFile": 35
+      }
+    },
+    {
+      "id": "fieldService",
+      "label": "Field Service",
+      "group": "Customer Engagement",
+      "priceId": "license.fieldService",
+      "accrualGB": {
+        "dvData": 0.25,
+        "dvFile": 2
+      }
+    },
+    {
+      "id": "fieldServiceContractor",
+      "label": "Field Service Contractor",
+      "group": "Customer Engagement",
+      "priceId": "license.fieldServiceContractor",
+      "accrualGB": {},
+      "notes": "Includes no Dataverse capacity entitlement."
+    },
+    {
+      "id": "projectOperations",
+      "label": "Project Operations",
+      "group": "Customer Engagement",
+      "priceId": "license.projectOperations",
+      "accrualGB": {
+        "fscmData": 5,
+        "fscmFile": 5,
+        "dvData": 0.25,
+        "dvFile": 2
+      },
+      "notes": "Shares the Finance / Supply Chain Management row of the licensing guide capacity table, so it accrues Operations storage like an ERP full user. 20-seat minimum purchase."
+    },
+    {
+      "id": "customerInsights",
+      "label": "Customer Insights (per tenant)",
+      "group": "Customer Engagement",
+      "priceId": "license.customerInsights",
+      "accrualGB": {},
+      "notes": "Licensed per tenant, not per user: enter 1. Brings the tenant default of 45 GB database, 60 GB file and 4 GB log. Unified People and Interacted People capacity packs are not modeled; add them as cost items."
+    },
+    {
+      "id": "customerInsightsAttach",
+      "label": "Customer Insights attach (per tenant)",
+      "group": "Customer Engagement",
+      "priceId": "license.customerInsightsAttach",
+      "accrualGB": {},
+      "notes": "Per-tenant attach price for organizations with 10 or more Sales, Customer Service, Field Service, Finance, Supply Chain Management or Commerce licenses. Enter 1 here instead of the base row. Same default capacity as the base license."
+    },
+    {
+      "id": "ceAttach",
+      "label": "CE attach (Sales / Customer Service / Field Service)",
+      "group": "Customer Engagement",
+      "priceId": "license.ceAttach",
+      "accrualGB": {},
+      "notes": "A second Customer Engagement app for a user who already has a qualifying base license. Adds no storage entitlement. Project Operations attach lists at the Finance and Operations attach price: count it on the Attach license row."
+    },
+    {
+      "id": "ceDevice",
+      "label": "CE Device (Sales / Customer Service / Field Service)",
+      "group": "Customer Engagement",
+      "priceId": "license.ceDevice",
+      "accrualGB": {},
+      "notes": "Shared-device license for Sales Enterprise, Customer Service Enterprise or Field Service; all three list at one price. Count devices, not users."
+    },
+    {
+      "id": "powerAppsPremium",
+      "label": "Power Apps Premium",
+      "group": "Power Platform",
+      "priceId": "license.powerAppsPremium",
+      "accrualGB": {
+        "dvData": 0.25,
+        "dvFile": 2
+      }
+    },
+    {
+      "id": "powerAppsPremiumVolume",
+      "label": "Power Apps Premium (2,000+ new licenses)",
+      "group": "Power Platform",
+      "priceId": "license.powerAppsPremiumVolume",
+      "accrualGB": {
+        "dvData": 0.25,
+        "dvFile": 2
+      },
+      "notes": "Volume price for a purchase of 2,000 or more new Power Apps Premium licenses; same entitlements as Power Apps Premium."
+    },
+    {
+      "id": "powerAppsPerAppPayg",
+      "label": "Power Apps per app (pay-as-you-go)",
+      "group": "Power Platform",
+      "priceId": "license.powerAppsPerAppPayg",
+      "accrualGB": {},
+      "notes": "Azure meter: count active user-app pairs per month (one user opening two apps counts twice). Accrues no storage; each pay-as-you-go environment gets 1 GB database and 1 GB file, which is not modeled. The per app subscription plan reached end of sale in January 2026 and is not listed."
     }
   ],
   "tenantBases": [
@@ -112,7 +309,8 @@
       "id": "base-erp-full",
       "ifAnyOf": [
         "erpFull",
-        "commerce"
+        "commerce",
+        "projectOperations"
       ],
       "gb": {
         "fscmData": 90,
@@ -121,7 +319,65 @@
         "dvFile": 40,
         "dvLog": 2
       },
-      "notes": "Tenant base when any F&SCM or Commerce full user license is present (no Premium). The licensing guide capacity table puts Commerce in the same row as Finance/SCM."
+      "notes": "Tenant base when any F&SCM, Commerce or Project Operations full user license is present (no Premium). The licensing guide capacity table puts Commerce and Project Operations in the same row as Finance/SCM."
+    },
+    {
+      "id": "base-ce-sales-premium",
+      "ifAnyOf": [
+        "salesPremium"
+      ],
+      "gb": {
+        "dvData": 45,
+        "dvFile": 60,
+        "dvLog": 2
+      },
+      "notes": "Dataverse default when any Sales Premium license is present."
+    },
+    {
+      "id": "base-ce",
+      "ifAnyOf": [
+        "salesEnterprise",
+        "salesProfessional",
+        "customerServicePremium",
+        "customerServiceEnterprise",
+        "customerServiceProfessional",
+        "contactCenter",
+        "contactCenterDigital",
+        "contactCenterVoice",
+        "fieldService"
+      ],
+      "gb": {
+        "dvData": 30,
+        "dvFile": 40,
+        "dvLog": 2
+      },
+      "notes": "Dataverse default for Sales, Customer Service, Contact Center and Field Service. Field Service Contractor, attach and device licenses bring no default."
+    },
+    {
+      "id": "base-customer-insights",
+      "ifAnyOf": [
+        "customerInsights",
+        "customerInsightsAttach"
+      ],
+      "gb": {
+        "dvData": 45,
+        "dvFile": 60,
+        "dvLog": 4
+      },
+      "notes": "Dataverse default with the first Customer Insights base or attach license; granted once per tenant."
+    },
+    {
+      "id": "base-power-apps",
+      "ifAnyOf": [
+        "powerAppsPremium",
+        "powerAppsPremiumVolume"
+      ],
+      "gb": {
+        "dvData": 20,
+        "dvFile": 20,
+        "dvLog": 2
+      },
+      "notes": "Dataverse default for a tenant whose only subscription is Power Apps Premium. The Power Platform guide's capacity table prints 20 GB database; its worked example on the same page still says 10 GB."
     }
   ],
   "addons": [

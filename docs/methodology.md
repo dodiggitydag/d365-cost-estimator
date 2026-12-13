@@ -40,8 +40,13 @@ Every default is editable — see [customize.md](customize.md).
 - **User subscriptions**: negotiated monthly total (recommended — real deals mix license
   types and discounts) or computed from cataloged list prices.
 - **Storage**: per month, per **billed pool**. Entitled capacity is the tenant base
-  (which depends on whether any Premium/full ERP license exists) plus per-license
-  accruals; demand is the sum of active environments' storage; overage =
+  plus per-license accruals. The base is the default capacity of the licenses present:
+  Operations storage from Finance / SCM / Commerce / Project Operations, Dataverse
+  storage from the Customer Engagement apps, Customer Insights or Power Apps Premium.
+  Microsoft grants one default per tenant, the first subscription's, so defaults do not
+  add up across products: for each pool the tool takes the largest default among the
+  licenses counted, which is the most a tenant can have been granted. Demand is the
+  sum of active environments' storage; overage =
   MAX(demand − entitlement, 0) × add-on price.
 
   Microsoft's merged capacity model bills F&SCM and Dataverse out of **one data pool and

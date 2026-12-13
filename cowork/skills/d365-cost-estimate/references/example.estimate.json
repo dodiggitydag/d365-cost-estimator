@@ -3,7 +3,7 @@
   "meta": {
     "name": "Contoso Manufacturing",
     "createdAt": "2026-08-22T00:00:00.000Z",
-    "catalogVersion": "2026-12"
+    "catalogVersion": "2027-01"
   },
   "horizonMonths": 48,
   "startYearMonth": "2027-01",
@@ -40,9 +40,6 @@
         "erpPremium": 0,
         "erpFull": 0,
         "commerce": 0,
-        "cePremium": 0,
-        "ceEnterprise": 0,
-        "csProfessional": 0,
         "attach": 0,
         "activity": 0,
         "teamMember": 0,
@@ -56,9 +53,6 @@
         "erpPremium": 0,
         "erpFull": 250,
         "commerce": 15,
-        "cePremium": 0,
-        "ceEnterprise": 0,
-        "csProfessional": 0,
         "attach": 0,
         "activity": 0,
         "teamMember": 50,
@@ -72,9 +66,6 @@
         "erpPremium": 0,
         "erpFull": 400,
         "commerce": 25,
-        "cePremium": 0,
-        "ceEnterprise": 0,
-        "csProfessional": 0,
         "attach": 0,
         "activity": 0,
         "teamMember": 80,

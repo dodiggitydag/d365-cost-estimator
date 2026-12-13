@@ -14,7 +14,7 @@ description: |
 license: MIT
 metadata:
   author: Dag Calafell
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # D365 F&SCM Cloud Cost Estimate Intake
@@ -57,7 +57,7 @@ into at most three conversational messages — never one question at a time.
 5. How many Microsoft-hosted Azure DevOps build agents (parallel jobs) are needed? (Default 2.)
 
 **Licensing**
-6. Which SKUs is Microsoft selling, and how many users of each? (ERP Premium / ERP full / CE Premium / CE Enterprise / Sales-CS Professional / Attach / Activity / Team Members / Device; Customer Insights?)
+6. Which SKUs is Microsoft selling, and how many users of each? (Finance and Operations: ERP Premium / ERP full / Commerce / Attach / Activity / Device. Customer Engagement: Sales, Customer Service, Contact Center and Field Service by edition (Premium / Enterprise / Professional), Project Operations, Customer Insights, CE attach and device licenses. Power Apps Premium or per app pay-as-you-go. Team Members.)
 7. How do users ramp per wave — how many at each go-live vs. full deployment?
 8. Is there a negotiated **net** monthly subscription total from Microsoft (discount already applied)? If it ramps by year or wave, what is the total for each step? Otherwise the tool computes from list prices.
 

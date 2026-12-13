@@ -53,18 +53,54 @@ Valid license ids (use these keys exactly; unknown keys are ignored by the engin
 | `erpPremium` | ERP Premium (Finance / SCM Premium) |
 | `erpFull` | ERP full user (Finance / SCM) |
 | `commerce` | Commerce full user (HQ / merchandising) |
-| `cePremium` | CE Premium (Sales / Customer Service / Contact Center) |
-| `ceEnterprise` | CE Enterprise (Sales / Customer Service) |
-| `csProfessional` | Professional (Sales or Customer Service) |
-| `attach` | Attach license |
+| `cePremium` | Legacy combined CE Premium row. Never use it in a new estimate: use `salesPremium`, `customerServicePremium` or `contactCenter` |
+| `ceEnterprise` | Legacy combined CE Enterprise row. Never use it in a new estimate: use `salesEnterprise` or `customerServiceEnterprise` |
+| `csProfessional` | Legacy combined Professional row. Never use it in a new estimate: use `salesProfessional` or `customerServiceProfessional` |
+| `attach` | Attach license for Finance / SCM / Commerce / Project Operations ($30 list) |
 | `activity` | Operations – Activity |
-| `teamMember` | Team Members |
+| `teamMember` | Team Members (any Dynamics 365 app) |
 | `device` | Operations – Device (also POS registers) |
+| `salesPremium` | Sales Premium |
+| `salesEnterprise` | Sales Enterprise |
+| `salesProfessional` | Sales Professional |
+| `customerServicePremium` | Customer Service Premium (Customer Service Enterprise plus Contact Center) |
+| `customerServiceEnterprise` | Customer Service Enterprise |
+| `customerServiceProfessional` | Customer Service Professional |
+| `contactCenter` | Contact Center, Digital + Voice, standalone (no Customer Service license) |
+| `contactCenterDigital` | Contact Center Digital only |
+| `contactCenterVoice` | Contact Center Voice only |
+| `fieldService` | Field Service |
+| `fieldServiceContractor` | Field Service Contractor (third-party technicians) |
+| `projectOperations` | Project Operations |
+| `customerInsights` | Customer Insights, per tenant: the count is 1, not a user count |
+| `customerInsightsAttach` | Customer Insights at the attach price, per tenant: 1, instead of `customerInsights`, when the client holds 10 or more Sales, Customer Service, Field Service, Finance, SCM or Commerce licenses |
+| `ceAttach` | Attach license for a second CE app: Sales, Customer Service or Field Service ($20 list) |
+| `ceDevice` | Shared device license for Sales, Customer Service or Field Service: count devices |
+| `powerAppsPremium` | Power Apps Premium (per user, unlimited apps) |
+| `powerAppsPremiumVolume` | Power Apps Premium at the volume price: only for 2,000 or more new licenses, instead of `powerAppsPremium` |
+| `powerAppsPerAppPayg` | Power Apps per app pay-as-you-go: count active users × apps per month |
 
-Include every one of these keys in every step, zero where not sold (matches the tool's
-UI). The same list, generated from the tool's catalog, is in `estimate-schema.md` under
-"Valid ids and keys".
-Customer Insights sold → `customerInsightsAddon: true` (adds Dataverse entitlement).
+List the ids that are sold; an id left out of a step counts as zero. The same list,
+generated from the tool's catalog, is in `estimate-schema.md` under "Valid ids and keys".
+
+- **One license per user per app, base first.** A user with two apps holds one base
+  license (the higher-priced one) and an attach license for the other: count the user
+  once on the base row and once on `attach` (Finance / SCM / Commerce / Project
+  Operations as the second app) or `ceAttach` (Sales, Customer Service or Field Service
+  as the second app). Never count the same user on two base rows.
+- **Ask which edition.** "Sales" or "Customer Service" alone is not an id: Premium,
+  Enterprise and Professional differ in price and in storage. When the seller does not
+  know, use Enterprise and say so in the assumptions.
+- **Contact center on Customer Service** is `customerServicePremium` (the bundle). Use
+  `contactCenter` / `contactCenterDigital` / `contactCenterVoice` only for a standalone
+  contact center with no Customer Service license.
+- **Customer Insights** is licensed per tenant: `customerInsights: 1` (or
+  `customerInsightsAttach: 1`). Leave `customerInsightsAddon` false unless the client is
+  also buying an extra Unified People capacity pack, which is what that flag's
+  +15 GB database / +20 GB file stands for. Price the pack itself as a `licensing-ms`
+  custom item.
+- **Power Apps**: `powerAppsPremium` per user. Users who only run a Power App inside a
+  Dynamics 365 environment they are already licensed for need no Power Apps license.
 
 ### User ramp per wave → multiple `licenseSteps`
 Step function: for month *m*, the last step with `fromMonth <= m` wins. Example —

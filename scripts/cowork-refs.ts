@@ -107,7 +107,9 @@ export function idsBlock(): string {
     '',
     '| id | License |',
     '| --- | --- |',
-    ...licensesJson.types.map((t) => `| ${code(t.id)} | ${t.label} |`),
+    ...licensesJson.types.map(
+      (t) => `| ${code(t.id)} | ${t.label}${'legacy' in t && t.legacy ? ' (legacy: never use in a new estimate)' : ''} |`,
+    ),
     '',
     `**Environment type ids** (\`environments[].typeId\`, ${environments.length}):`,
     '',

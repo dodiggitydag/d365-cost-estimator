@@ -57,6 +57,9 @@ export const licenseCatalogSchema = z.object({
       priceId: z.string().optional(),
       accrualGB: storageGB,
       copilotCreditsPerUser: z.number().nonnegative().optional(),
+      // Optional so license catalogs saved before grouping existed still parse.
+      group: z.string().min(1).optional(),
+      legacy: z.boolean().optional(),
       notes: z.string().optional(),
     }),
   ),

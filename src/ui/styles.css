@@ -125,6 +125,10 @@ body {
 .section[open] > summary::before { content: '▾ '; }
 .section .body { padding: 4px 10px 10px; }
 
+.license-group { margin: 6px 0; border-left: 2px solid var(--border); padding-left: 8px; }
+.license-group > summary { cursor: pointer; font-weight: 600; font-size: 12.5px; padding: 2px 0; }
+.license-group > summary .badge { margin-left: 8px; font-weight: 400; }
+
 .row { display: flex; align-items: center; gap: 8px; margin: 4px 0; flex-wrap: wrap; }
 .row label { min-width: 150px; color: var(--muted); }
 .row input[type='number'] { width: 90px; }

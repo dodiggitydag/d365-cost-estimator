@@ -1,6 +1,40 @@
+import { useState, type ReactNode } from 'react';
 import { useStore } from '../store';
+import { groupCount, licenseGroups, listPriceHint } from './licenseGroups';
 import { monthLabel, parseYearMonth, stepCostMode, subscriptionStartMonth } from '../../engine';
 import type { LicenseCostMode, LicenseStep } from '../../engine/types';
+
+/**
+ * One group of license rows, collapsed until it is used. Open state is the user's
+ * once the panel is on screen: a group does not snap shut when its last count is
+ * cleared mid-edit.
+ */
+function LicenseGroupRows({
+  name,
+  counted,
+  defaultOpen,
+  children,
+}: {
+  name: string;
+  counted: number;
+  defaultOpen: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <details
+      className="license-group"
+      open={open}
+      onToggle={(ev) => setOpen(ev.currentTarget.open)}
+    >
+      <summary>
+        {name}
+        {counted > 0 && <span className="badge">{counted.toLocaleString('en-US')}</span>}
+      </summary>
+      {children}
+    </details>
+  );
+}
 
 export function LicensesPanel() {
   const estimate = useStore((s) => s.estimate);
@@ -9,6 +43,10 @@ export function LicensesPanel() {
 
   const start = subscriptionStartMonth(estimate);
   const calendarStart = parseYearMonth(estimate.startYearMonth);
+
+  const groups = licenseGroups(config.licenses.types, estimate.licenseSteps);
+  const firstNamed = groups.findIndex((g) => g.name !== null);
+  const anyCounted = (step: LicenseStep) => groups.some((g) => groupCount(g, step) > 0);
 
   const patchStep = (index: number, patch: Partial<LicenseStep>) =>
     update((e) => ({
@@ -22,7 +60,8 @@ export function LicensesPanel() {
       <div className="body">
         <p className="help">
           User counts drive storage entitlements and Copilot Studio credits even when the
-          subscription cost is a negotiated total. Steps let counts change over time (e.g.
+          subscription cost is a negotiated total. Open a group to count its licenses;
+          hover a name for what it covers. Steps let counts change over time (e.g.
           pilot users at month 1, everyone at go-live) and also set when billing starts —
           the first step with users. To buy later, add a zero-count step at month 1. Each
           step prices its own subscriptions: a negotiated net monthly total (discount
@@ -64,24 +103,44 @@ export function LicensesPanel() {
                   </button>
                 )}
               </div>
-              {config.licenses.types.map((lt) => (
-                <div className="row" key={lt.id}>
-                  <label title={lt.notes}>{lt.label}</label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={step.counts[lt.id] ?? 0}
-                    onChange={(ev) =>
-                      patchStep(si, {
-                        counts: {
-                          ...step.counts,
-                          [lt.id]: Math.max(0, parseInt(ev.target.value) || 0),
-                        },
-                      })
-                    }
-                  />
-                </div>
-              ))}
+              {groups.map((group, gi) => {
+                const rows = group.types.map((lt) => (
+                  <div className="row" key={lt.id}>
+                    <label title={lt.notes}>{lt.label}</label>
+                    <input
+                      type="number"
+                      min={0}
+                      aria-label={lt.label}
+                      value={step.counts[lt.id] ?? 0}
+                      onChange={(ev) =>
+                        patchStep(si, {
+                          counts: {
+                            ...step.counts,
+                            [lt.id]: Math.max(0, parseInt(ev.target.value) || 0),
+                          },
+                        })
+                      }
+                    />
+                    <span className="muted">
+                      {listPriceHint(config.pricing.entries.find((e) => e.id === lt.priceId))}
+                    </span>
+                  </div>
+                ));
+                if (group.name === null) return rows;
+                const counted = groupCount(group, step);
+                return (
+                  <LicenseGroupRows
+                    // Remounted per estimate, so each one opens the groups it uses.
+                    key={`${estimate.meta.createdAt}:${group.name}`}
+                    name={group.name}
+                    counted={counted}
+                    // With nothing counted anywhere, the first group is the way in.
+                    defaultOpen={counted > 0 || (gi === firstNamed && !anyCounted(step))}
+                  >
+                    {rows}
+                  </LicenseGroupRows>
+                );
+              })}
               <div className="row">
                 <label>Subscription cost</label>
                 <select
@@ -161,7 +220,10 @@ export function LicensesPanel() {
               update((e) => ({ ...e, customerInsightsAddon: ev.target.checked }))
             }
           />
-          <span className="muted">adds Dataverse entitlement (+15 data / +20 file GB)</span>
+          <span className="muted">
+            extra Dataverse entitlement only (+15 data / +20 file GB); price the license
+            itself on the Customer Insights row above
+          </span>
         </div>
       </div>
     </details>

@@ -5,9 +5,11 @@
 > discounts, region). It is not a quote, and this project is not affiliated with Microsoft.
 
 Estimate the Microsoft cloud and licensing run-rate of a Dynamics 365 Finance & Supply
-Chain implementation project — environments, storage entitlements and overage, Commerce
-e-commerce tiers and Scale Units, Copilot Studio credits, Azure DevOps, and your own
-custom cost items — over up to 60 months,
+Chain implementation project — environments, storage entitlements and overage, user
+subscriptions for Finance and Operations, every Customer Engagement app (Sales, Customer
+Service, Contact Center, Field Service, Project Operations, Customer Insights) and Power
+Apps, Commerce e-commerce tiers and Scale Units, Copilot Studio credits, Azure DevOps,
+and your own custom cost items — over up to 60 months,
 **with an explanation for every dollar**: the methodology rule that scheduled it, the
 formula in words, and a citation to the licensing-guide price it came from.
 

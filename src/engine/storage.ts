@@ -20,18 +20,32 @@ export function licenseCountsAt(
   return stepAt(estimate.licenseSteps, month)?.counts ?? {};
 }
 
+/**
+ * The tenant default for one pool in a month: the largest figure among the bases
+ * whose licenses are present, and the base it came from. Microsoft grants one default
+ * per tenant rather than one per product, so the defaults of Finance, Sales and Power
+ * Apps do not add up; but Operations capacity and Dataverse capacity come from
+ * different products, so each pool is settled on its own. On a tie the earliest base
+ * wins, which keeps the pre-existing "first match" answer for the F&SCM bases.
+ */
 function tenantBaseAt(
   estimate: Estimate,
   config: EstimatorConfig,
   month: number,
-): { gb: Partial<Record<StoragePool, number>>; baseId: string | undefined } {
+  pool: StoragePool,
+): { gb: number; baseId: string | undefined } {
   const counts = licenseCountsAt(estimate, month);
+  let gb = 0;
+  let baseId: string | undefined;
   for (const base of config.licenses.tenantBases) {
-    if (base.ifAnyOf.some((id) => (counts[id] ?? 0) > 0)) {
-      return { gb: base.gb, baseId: base.id };
+    if (!base.ifAnyOf.some((id) => (counts[id] ?? 0) > 0)) continue;
+    const baseGB = base.gb[pool] ?? 0;
+    if (baseGB > gb) {
+      gb = baseGB;
+      baseId = base.id;
     }
   }
-  return { gb: {}, baseId: undefined };
+  return { gb, baseId };
 }
 
 /** Included (entitled) GB for a pool in a month: tenant base + per-license accrual + addons. */
@@ -43,8 +57,8 @@ export function includedGB(
 ): { total: number; parts: Record<string, number> } {
   const counts = licenseCountsAt(estimate, month);
   const parts: Record<string, number> = {};
-  const base = tenantBaseAt(estimate, config, month);
-  const baseGB = base.gb[pool] ?? 0;
+  const base = tenantBaseAt(estimate, config, month, pool);
+  const baseGB = base.gb;
   if (baseGB) parts[`tenant base (${base.baseId})`] = baseGB;
   let total = baseGB;
   for (const lt of config.licenses.types) {
