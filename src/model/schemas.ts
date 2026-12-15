@@ -60,6 +60,7 @@ export const licenseCatalogSchema = z.object({
       // Optional so license catalogs saved before grouping existed still parse.
       group: z.string().min(1).optional(),
       legacy: z.boolean().optional(),
+      choice: z.string().min(1).optional(),
       notes: z.string().optional(),
     }),
   ),

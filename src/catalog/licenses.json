@@ -232,17 +232,19 @@
       "id": "customerInsights",
       "label": "Customer Insights (per tenant)",
       "group": "Customer Engagement",
+      "choice": "Customer Insights",
       "priceId": "license.customerInsights",
       "accrualGB": {},
-      "notes": "Licensed per tenant, not per user: enter 1. Brings the tenant default of 45 GB database, 60 GB file and 4 GB log. Unified People and Interacted People capacity packs are not modeled; add them as cost items."
+      "notes": "Licensed per tenant, not per user: a count of 1. Brings the tenant default of 45 GB database, 60 GB file and 4 GB log. Unified People and Interacted People capacity packs are not modeled; add them as cost items."
     },
     {
       "id": "customerInsightsAttach",
       "label": "Customer Insights attach (per tenant)",
       "group": "Customer Engagement",
+      "choice": "Customer Insights",
       "priceId": "license.customerInsightsAttach",
       "accrualGB": {},
-      "notes": "Per-tenant attach price for organizations with 10 or more Sales, Customer Service, Field Service, Finance, Supply Chain Management or Commerce licenses. Enter 1 here instead of the base row. Same default capacity as the base license."
+      "notes": "Per-tenant attach price, a count of 1 in place of the base license, for organizations with 10 or more Sales, Customer Service, Field Service, Finance, Supply Chain Management or Commerce licenses. Same default capacity as the base license."
     },
     {
       "id": "ceAttach",

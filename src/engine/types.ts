@@ -87,6 +87,12 @@ export interface LicenseType {
    * at one price). The Licenses panel shows it only where an estimate uses it.
    */
   legacy?: boolean;
+  /**
+   * Types that share a `choice` are alternatives for one tenant-level license
+   * (Customer Insights at the base or the attach price). The Licenses panel offers
+   * them as a single pick, which sets the chosen type's count to 1 and the others to 0.
+   */
+  choice?: string;
   notes?: string;
 }
 
