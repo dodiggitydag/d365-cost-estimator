@@ -80,14 +80,20 @@ describe('priceFreshness', () => {
 
   it('tells the truth about the 2026-12 catalog on the day it was last amended', () => {
     // Refreshed 2026-12-01 with 37 prices; the 19 Customer Engagement and Power Apps
-    // ids were added on 2026-12-13, which is the day this reads it on.
-    const f = priceFreshness(bundledCatalog('2026-12')!, '2026-12-13');
+    // ids were added on 2026-12-13. On 2026-12-15, the day this reads it on, the nine
+    // Azure / Azure DevOps / sandbox entries last checked in February 2025 were
+    // re-confirmed, at unchanged values.
+    const catalog2612 = bundledCatalog('2026-12')!;
+    const f = priceFreshness(catalog2612, '2026-12-15');
     expect(f.count).toBe(56);
-    // The Azure / Azure DevOps entries nobody re-checked since February 2025.
-    expect(f.stale).toHaveLength(9);
-    expect(f.stale.every((e) => e.asOf === '2025-02-01')).toBe(true);
-    expect(f.stale.every((e) => /^(env|ado|azure)\./.test(e.id))).toBe(true);
-    expect(f.oldestAsOf).toBe('2025-02-01');
+    expect(f.stale).toEqual([]);
+    // The oldest check left is the NCE price sheet snapshot.
+    expect(f.oldestAsOf).toBe('2026-08-24');
+    // The re-check moved dates and notes only: these are the values of catalog 2026-09.
+    const was = new Map(bundledCatalog('2026-09')!.entries.map((e) => [e.id, e.value]));
+    const rechecked = catalog2612.entries.filter((e) => /^(env|ado|azure)\./.test(e.id));
+    expect(rechecked).toHaveLength(9);
+    for (const e of rechecked) expect([e.id, e.value]).toEqual([e.id, was.get(e.id)]);
     expect(f.future.map((x) => [x.entry.id, x.effectiveFrom])).toEqual([
       ['copilotstudio.pack', '2027-01-01'],
     ]);

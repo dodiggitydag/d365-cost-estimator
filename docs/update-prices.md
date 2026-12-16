@@ -97,6 +97,35 @@ Azure and Azure DevOps items (`env.appInsights`, `env.devVm`, `ado.*`,
 `azure.integration`) are **not** in this sheet — they stay sourced from the Azure pricing
 pages, and the tier/add-on environment fees stay $0 until entered from an agreement.
 
+### Azure and Azure DevOps entries
+
+The Azure pricing pages are rendered by script and hard to read reliably, so confirm
+these against the **Azure Retail Prices API**, which is public and needs no sign-in:
+`https://prices.azure.com/api/retail/prices?$filter=...`. It rate-limits (HTTP 429)
+after a dozen or so calls; wait and retry. Filters that return what each entry needs:
+
+| Entry | Filter | Read off |
+|---|---|---|
+| `ado.basic`, `ado.testPlans`, `ado.pipelines`, `ado.artifacts` | `serviceName eq 'Azure DevOps'` | Basic User, Test Plans Standard User, Microsoft-hosted CI/CD Concurrent Job, Artifacts Standard Data Stored (tiered per GB) |
+| `env.appInsights` | `serviceName eq 'Log Analytics' and armRegionName eq 'eastus'` | Analytics Logs Data Ingestion, per GB |
+| `env.devVm` | `serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5'`, plus `serviceName eq 'Storage' and meterName eq 'P20 LRS Disk'` | the Windows hourly rate and the disk's monthly price |
+| `azure.integration` | `serviceName eq 'Logic Apps' and armRegionName eq 'eastus'` | Consumption Standard and Enterprise Connector Actions |
+
+Three of these are estimates, not prices: `env.appInsights`, `env.devVm` and
+`azure.integration` are a monthly allowance built on a rate. Re-confirm the rate, restate
+in `notes` what the allowance buys at it, and change the value only when the rate has
+moved enough to make the allowance wrong. Each response row carries `effectiveStartDate`,
+so a rate that has not changed since the last check is quick to see.
+
+The two sandbox placeholders (`env.addonTier2`, `env.perfTier`) stay at $0. Their `notes`
+carry the NCE list prices for reference (SKU titles "Dynamics 365 Operations - Sandbox
+Tier N:..."), and their `asOf` is the date of the NCE sheet those were read from.
+
+Precedent, 2026-12-15: all nine had last been checked on 2025-02-01 and the app's banner
+listed them as stale. Every rate was unchanged, so no value moved, and the dates and
+notes were corrected in catalog 2026-12 in place: nothing a saved estimate is priced on
+changed. A re-check that changes a value belongs in a new catalog.
+
 ### Customer Engagement and Power Apps entries
 
 Each Customer Engagement app has its own license id and price id (added to catalog
