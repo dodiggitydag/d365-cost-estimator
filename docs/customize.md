@@ -58,9 +58,13 @@ covered in [update-prices.md](update-prices.md#what-happens-to-saved-estimates).
   `offsetMonths` can also reference an estimate setting instead of a fixed number —
   `{ "setting": "prodLeadMonths", "negate": true }` is how the default `prod-lead` rule
   ties PROD's start to the "PROD lead time" input.
-- **Price a Tier-4 performance environment**: set `env.perfTier`'s `value` in Prices —
-  it ships as 0 because add-on environment pricing depends on your agreement. That one
-  entry becomes your customization and survives price refreshes.
+- **Cost a performance or extra sandbox environment**: set its storage demand in the
+  Environments panel. Sandbox add-ons are no longer sold by tier; an environment is
+  created from storage capacity, so its storage is its cost. Use the old tier as a
+  sizing shorthand (a Tier 4 or 5 is a production-sized database). The two fee entries
+  `env.addonTier2` and `env.perfTier` ship as 0: set a `value` in Prices only for an
+  older Lifecycle Services agreement that still bills a sandbox slot. That entry becomes
+  your customization and survives price refreshes.
 - **Adjust Commerce sizing**: the e-Commerce tier/band transaction matrices, AOV band
   boundaries, and Scale Unit sizes live in **Commerce tiers & bands**; the dollar values
   they reference stay in **Prices** (`commerce.*` entries). If Microsoft changes the

@@ -95,7 +95,8 @@ and Sales Professional prices.
 
 Azure and Azure DevOps items (`env.appInsights`, `env.devVm`, `ado.*`,
 `azure.integration`) are **not** in this sheet — they stay sourced from the Azure pricing
-pages, and the tier/add-on environment fees stay $0 until entered from an agreement.
+pages, and the tier/add-on environment fees stay $0 (sandbox add-ons are no longer sold
+by tier; see below).
 
 ### Azure and Azure DevOps entries
 
@@ -117,12 +118,19 @@ in `notes` what the allowance buys at it, and change the value only when the rat
 moved enough to make the allowance wrong. Each response row carries `effectiveStartDate`,
 so a rate that has not changed since the last check is quick to see.
 
-The two sandbox placeholders (`env.addonTier2`, `env.perfTier`) stay at $0. Their `notes`
-carry the NCE list prices for reference (SKU titles "Dynamics 365 Operations - Sandbox
-Tier N:..."), and their `asOf` is the date of the NCE sheet those were read from.
+The two sandbox fees (`env.addonTier2`, `env.perfTier`) stay at $0 and are not prices to
+refresh. Operations sandbox add-ons are no longer sold by tier: in the unified admin
+experience an environment is created from available storage capacity, not a purchased
+slot (Microsoft Learn, "Elastic compute for finance and operations apps"). The tier
+survives only as a sizing shorthand for an environment's storage demand, which is where
+the estimate costs it. The NCE sheet may still list "Dynamics 365 Operations - Sandbox
+Tier N" SKUs and the licensing guide may still describe the add-ons, for customers on
+older Lifecycle Services agreements: do not enter those prices as defaults. The ids stay
+so that a customization on one of them keeps working.
 
-Precedent, 2026-12-15: all nine had last been checked on 2025-02-01 and the app's banner
-listed them as stale. Every rate was unchanged, so no value moved, and the dates and
+Precedent, 2026-12-15: these seven and the two sandbox fees had last been checked on
+2025-02-01 and the app's banner listed them as stale. Every rate was unchanged, so no
+value moved, and the dates and
 notes were corrected in catalog 2026-12 in place: nothing a saved estimate is priced on
 changed. A re-check that changes a value belongs in a new catalog.
 

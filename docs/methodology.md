@@ -91,7 +91,9 @@ Every default is editable — see [customize.md](customize.md).
   tier units, not Scale Units. Tier/band quantities live in
   `src/catalog/commerce.json`; prices stay in the pricing catalog.
 - **Environment components**: AppInsights, dev VM allotments, add-on environment fees —
-  billed for active months only.
+  billed for active months only. The add-on environment fees are $0: sandbox add-ons are
+  no longer sold by tier, and an extra environment costs what its storage demand adds to
+  the tenant's capacity.
 - **Tenant items**: every non-environment monthly cost is a plain editable row —
   Azure DevOps seats, Microsoft-hosted build agents, artifacts, Azure Integration
   Services, ISVs, Fabric capacity. A new estimate seeds the usual ones from the price

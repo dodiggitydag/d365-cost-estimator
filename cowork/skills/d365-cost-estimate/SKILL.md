@@ -14,7 +14,7 @@ description: |
 license: MIT
 metadata:
   author: Dag Calafell
-  version: "1.3.2"
+  version: "1.3.3"
 ---
 
 # D365 F&SCM Cloud Cost Estimate Intake
