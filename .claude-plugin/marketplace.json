@@ -6,7 +6,7 @@
     {
       "name": "d365-cost-estimate",
       "source": "./",
-      "description": "Interviews a seller through D365 Finance & Supply Chain discovery questions and writes a .estimate.json that opens in the bundled D365 cloud cost estimator."
+      "description": "Interviews a seller through D365 Finance & Supply Chain discovery questions, including Customer Engagement and Power Apps licenses, and writes a .estimate.json that opens in the bundled D365 cloud cost estimator."
     }
   ]
 }

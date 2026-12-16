@@ -4,8 +4,9 @@ description: |
   Interviews a seller through D365 F&SCM discovery questions and produces a
   .estimate.json file that imports directly into the D365 cloud cost estimator
   (estimator.html, "Open JSON" button). Estimates the Microsoft cloud run-rate:
-  environments, storage, user subscriptions, Copilot Studio credits, Azure DevOps,
-  ISVs, and other monthly items. Use when user asks to "create a D365 estimate",
+  environments, storage, user subscriptions (Finance and Operations apps, Customer
+  Engagement apps such as Sales, Customer Service and Field Service, and Power
+  Apps), Copilot Studio credits, Azure DevOps, ISVs, and other monthly items. Use when user asks to "create a D365 estimate",
   "fill out the cost estimator", "build the estimate JSON", "estimate cloud costs
   for a D365 deal", "F&SCM cost estimate", or shares discovery notes for a
   Dynamics 365 Finance / Supply Chain opportunity. Also reprices an existing
@@ -14,7 +15,7 @@ description: |
 license: MIT
 metadata:
   author: Dag Calafell
-  version: "1.3.3"
+  version: "1.4.0"
 ---
 
 # D365 F&SCM Cloud Cost Estimate Intake
